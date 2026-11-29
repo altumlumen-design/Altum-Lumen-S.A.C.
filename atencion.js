@@ -10,7 +10,7 @@ if(legalIntake){
   if(legalEmbedded)document.body.dataset.vista='integrada';
   document.title='Solicitudes al Estudio Jurídico | ALTUM LUMEN';
   document.querySelector('.heading h1').textContent='Solicitudes al Estudio Jurídico';
-  document.querySelector('.heading .intro').textContent='Registra una consulta, un pedido de evaluación o una solicitud de cita. La Mesa de Partes emitirá el acuse para que puedas seguir tu expediente.';
+  document.querySelector('.heading .intro').textContent='Registra una consulta o solicita una sesión virtual para que podamos entender tu caso. La Mesa de Partes emitirá el acuse para que puedas seguir tu expediente.';
   document.querySelector('.guide ul').innerHTML='<li>Describe en pocas líneas qué necesitas resolver.</li><li>Indica la fecha de un plazo próximo, si lo conoces.</li><li>Conserva el acuse para dar seguimiento.</li>';
   const back=document.querySelector('.site-header .return');
   back.href='../ALTUM.Abogados-Asociados/';
@@ -46,7 +46,7 @@ ${field('addressee','Persona u oficina a quien diriges el documento (opcional)',
 ${field('subject','Asunto','maxlength="300" required')}
 <label>Detalle <textarea name="detail" maxlength="3750" required></textarea></label></fieldset>`;
 const legalRequest=`<fieldset><legend>Tu solicitud</legend><div class="grid">
-${select('legalType','¿Qué necesitas?',[['Consulta jurídica','Consulta jurídica'],['Evaluación de un asunto','Evaluación de un asunto'],['Solicitud de cita','Solicitud de cita'],['Presentación de documentos','Presentación de documentos']])}
+${select('legalType','¿Qué necesitas?',[['Consulta jurídica','Consulta jurídica'],['Solicitud de sesión virtual','Solicitar una sesión virtual'],['Evaluación de un asunto','Evaluación de un asunto'],['Presentación de documentos','Presentación de documentos']])}
 ${field('deadline','Próximo plazo (opcional)','type="date"')}
 </div>${field('subject','Asunto','maxlength="160" required')}
 <label>Cuéntanos brevemente qué ocurrió y qué necesitas resolver<textarea name="detail" maxlength="3000" required></textarea></label></fieldset>`;
@@ -88,6 +88,7 @@ const form=document.querySelector('#form'),send=document.querySelector('#send'),
 const refreshButton=document.querySelector('#refresh');
 if(legalIntake){
   form.elements.person.value='natural';
+  if(params.get('solicitud')==='virtual')form.elements.legalType.value='Solicitud de sesión virtual';
   const topic=[...(params.get('tema')||'').trim()].slice(0,140).join('');
   if(topic)form.elements.subject.value=topic;
 }
