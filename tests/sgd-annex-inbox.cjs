@@ -12,8 +12,7 @@ function source(start, end) {
 const functions = [
   source('let dashboardRefresh_;', 'function refreshCountsQuiet224()'),
   source('const signatureInboxLoads_=', 'function fdOpenResolutionVbTask38_('),
-  source('function fdApplyAnnexActionLocal42_(', 'function fdOpenNextAnnex42_('),
-  source('function fdSigningFinishExternal_(', 'function fdSigningDone_('),
+  source('function fdApplyAnnexActionLocal42_(', 'function fdSigningFinishExternal_('),
   source('function fd47RecoveredAnnexReceipt_(', 'async function fdReliableSignCall_('),
 ].join('\n');
 const task = (requestId, options = {}) => ({

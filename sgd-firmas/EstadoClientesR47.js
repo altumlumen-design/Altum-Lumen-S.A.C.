@@ -143,6 +143,11 @@ function fd47ShowEmission_(id,title,otherActions='',emissionError=''){
 function fd47PresentReadyEmission_(receipt,otherActions,emissionError=''){
   const doc=fdUI.doc,id=doc?.documentId;
   if(!id||receipt?.alreadyEmitted||['EMITIDO','ANULADO','DESCARTADO','HISTÓRICO'].includes(doc.state)||!fd47EmissionReady_(receipt,id))return false;
+  if(normalizedTypeUI233_(doc.type)==='PROVEIDO'&&doc.complete&&doc.plan?.main===app.session?.userId){
+    fdSigningScreen_('Proveído listo para emitir','La firma está guardada. Confirma el envío a las oficinas seleccionadas.','done',
+      '<button class="btn btn-green" type="button" onclick="fdSigningToEmission_()">Emitir proveído</button>');
+    return true;
+  }
   const draftNumber=app.flowDraft?.documentId===id?app.flowDraft.number:'';
   const fallbackActions=fdUI.mode==='annex'
     ?'<button class="btn btn-outline" type="button" onclick="fdSigningBackToCenter_()">Ver firmas</button>'
@@ -213,7 +218,6 @@ resetLoginState=function(message){
   fd47PriorReset_(message);
   fd47Operations_.clear();fd47Emissions_.clear();fdUI.busy=false;fdUI.signing=null;fdUI.signingAndEmitting=null;
   fdClose();
-  fdUI.postAnnexNext=null;
 };
 function fd47FinishEmission_(id,receipt,panel){
   if(receipt?.countsHint)applyCountHint224(receipt.countsHint);
@@ -222,34 +226,71 @@ function fd47FinishEmission_(id,receipt,panel){
   if(app.currentDraft===id)app.currentDraft=null;
   go('sent');refreshCountsQuiet224();
 }
+async function fdSendDocument_(token,id,expectedHash,proveido,onChecking){
+  try{
+    const request=proveido?api('fd3EmitProveidoSGD',token,id,true):expectedHash
+      ?api('sendDocumentSGD',token,id,expectedHash):api('sendDocumentSGD',token,id);
+    const receipt=await fd47Bounded_(request,90000);
+    if(receipt?.ok!==true)throw Error('El SGD no confirmó el envío.');
+    fd47Session_(token);
+    return receipt;
+  }catch(error){
+    if(!fdTransientNetworkError_(error))throw error;
+    fd47Session_(token);
+    onChecking();
+    const saved=await fd47Status_(id,token).catch(()=>null);
+    if(saved?.raw?.Estado!=='EMITIDO')throw error;
+    return {ok:true,alreadyEmitted:true};
+  }
+}
+async function fdEmitSignedDocument_(id,hash,panel,proveido=false){
+  const token=app.token,key=JSON.stringify([token,id]),doc=fdUI.signingAndEmitting||fdUI.doc;
+  if(!token||!id||fd47Emissions_.has(key))return;
+  fd47Emissions_.add(key);
+  const isCurrent=()=>app.token===token&&!!panel&&$('fdPanel')===panel;
+  const label=proveido?'proveído':'documento';
+  if(isCurrent())fdSigningScreen_('Emitiendo '+label,'La firma quedó guardada. Estamos registrando el envío.','busy');
+  try{
+    if(!proveido&&!hash)throw Error('Actualiza el estado para recuperar la versión firmada antes de emitir.');
+    const receipt=await fdSendDocument_(token,id,hash,proveido,()=>{
+      if(isCurrent())fdSigningStep_('Comprobando la emisión','Verificando si el envío quedó registrado.');
+    });
+    if(app.token!==token)return;
+    if(!isCurrent()){refreshCountsQuiet224();return;}
+    if(fdUI.signing===doc)fdUI.signing=null;
+    if(fdUI.signingAndEmitting===doc)fdUI.signingAndEmitting=null;
+    fd47FinishEmission_(id,receipt,panel);
+  }catch(error){
+    if(app.token!==token)return;
+    if(error.message?.includes('SESSION_EXPIRED')){err(error);return;}
+    if(!isCurrent()){toast('La firma quedó guardada. Revisa el documento pendiente de emisión.');return;}
+    const action=proveido?'fdEmitProveidoAfterSign39_(this.dataset.documentId)':'emitCurrent(this,this.dataset.documentId)';
+    fdSigningScreen_('Emisión pendiente','La firma quedó guardada. '+(error.message||String(error)),'error',
+      '<button type="button" class="btn btn-primary" data-document-id="'+esc(id)+'" onclick="'+action+'">Reintentar emisión</button>');
+  }finally{fd47Emissions_.delete(key);}
+}
 async function emitCurrent(button,id=app.currentDraft){
-  const token=app.token,key=JSON.stringify([token,id]);
-  if(!id||fd47Emissions_.has(key)||!confirm('¿Emitir este documento?'))return;
-  const panel=button?.closest('#fdPanel'),detail=panel?$('fdSigningDetail'):$('sgdEmissionStatus');
-  const label=button?.textContent;
+  const token=app.token,key=JSON.stringify([token,id]),panel=button?.closest('#fdPanel');
+  if(!token||!id||fd47Emissions_.has(key)||(!panel&&!confirm('¿Emitir este documento?')))return;
+  const detail=panel?$('fdSigningDetail'):$('sgdEmissionStatus'),label=button?.textContent;
   const isCurrent=()=>app.token===token&&(panel?$('fdPanel')===panel:app.currentDraft===id&&(!button||button.isConnected));
   fd47Emissions_.add(key);
   if(button){button.disabled=true;button.textContent='Emitiendo…';}
   if(detail)detail.textContent='Registrando el envío…';
-  let receipt;
   try{
     const doc=fdUI.doc;
     const expectedHash=panel&&fdUI.mode==='main'&&doc?.documentId===id&&doc.complete?doc.current_hash:'';
-    try{receipt=await fd47Bounded_(expectedHash?api('sendDocumentSGD',token,id,expectedHash):api('sendDocumentSGD',token,id),90000);}
-    catch(error){
-      if(!fdTransientNetworkError_(error))throw error;
+    const proveido=panel&&normalizedTypeUI233_(doc?.type||'')==='PROVEIDO';
+    const receipt=await fdSendDocument_(token,id,expectedHash,proveido,()=>{
       if(isCurrent()&&detail)detail.textContent='Verificando si se registró el envío…';
-      const after=await fd47Status_(id,token).catch(()=>null);
-      if(after?.raw?.Estado!=='EMITIDO')throw error;
-      receipt={ok:true,alreadyEmitted:true};
-    }
-    fd47Session_(token);
+    });
+    if(app.token!==token)return;
     if(!isCurrent()){refreshCountsQuiet224();return;}
     fd47FinishEmission_(id,receipt,panel);
-  }catch(e){
+  }catch(error){
     if(isCurrent()){
-      if(detail)detail.textContent=e.message||String(e);
-      err(e);
+      if(detail)detail.textContent=error.message||String(error);
+      err(error);
     }
   }finally{
     fd47Emissions_.delete(key);

@@ -27,7 +27,11 @@ function device(server,options={}){
    throw Error('Unexpected API: '+name);
  };
  c.api=c.fd3ApiBase;
- vm.runInContext(source('fdRun'),c);vm.runInContext(source('fdSignUI'),c);vm.runInContext(source('fdSigningToEmission_'),c);vm.runInContext(fix,c);
+ for(const fn of ['fdRun','fdSignUI','fdSigningToEmission_','fdAnnexVb_','fdLockedSignature_',
+    'fdSigningEmissionMode_','fdCanSignAndEmitProveido_','fdEmitProveidoAfterSign39_']){
+   vm.runInContext(source(fn).split('\nfdContinueEmission=')[0],c);
+ }
+ vm.runInContext(fix,c);
  return{c,app,ui,nodes,calls,screens,messages,routes,rendered,state};
 }
 (async()=>{
@@ -37,7 +41,7 @@ function device(server,options={}){
  assert.deepEqual(a.calls.map(x=>x.name),['fdSignSGD']);
  assert.deepEqual(b.calls.map(x=>x.name),['fdSignSGD']);
  assert.equal(a.nodes.fdSignPassword.value,'');
- const emitted=device({complete:true,emitted:true});await emitted.c.fdSignUI();assert.deepEqual(emitted.calls.map(x=>x.name),['fdSignSGD']);assert(emitted.screens.some(x=>x[0]==='Documento ya emitido'&&x[1].includes('19/11/2026 23:08:19')));assert.equal(emitted.app.currentDraft,null);
+ const emitted=device({complete:true,emitted:true});await emitted.c.fdSignUI();assert.deepEqual(emitted.calls.map(x=>x.name),['fdSignSGD']);assert.deepEqual(emitted.routes,['sent']);assert(emitted.messages.some(x=>x.includes('ya estaba guardada')));assert.equal(emitted.app.currentDraft,null);
  const needsPassword=device({});needsPassword.nodes.fdSignPassword.value='';await needsPassword.c.fdSignUI();assert.deepEqual(needsPassword.calls,[]);assert.equal(needsPassword.nodes.fdError.textContent,'Ingrese su clave personal de firma.');
  // A lost response after persistence is recovered without submitting a second signature.
  const recovered=device({}, {handler:(name,args,env)=>{if(name==='fdSignSGD'){env.server.complete=true;env.server.submissions=1;return Promise.reject(Error('Network error'));}}});await recovered.c.fdSignUI();assert.equal(recovered.calls.filter(x=>x.name==='fdSignSGD').length,1);assert(recovered.calls.some(x=>x.name==='fdSignRecoverySGD'));assert(recovered.screens.some(x=>x[0]==='DONE'));
@@ -86,12 +90,35 @@ function device(server,options={}){
  ready.c.fdDownloadCurrent();
  assert.match(ready.messages.at(-1),/versión firmada/);
 
- const annex=device({complete:true});annex.ui.mode='annex';
- annex.c.fdApplyAnnexActionLocal42_=()=>{};
- vm.runInContext(source('fdSigningDone_'),annex.c);
- annex.c.fdSigningDone_({canContinueEmission:true},'annex');
- assert.equal(annex.ui.postSignState.documentId,'DOC-test');
- assert.deepEqual(annex.calls,[]);assert.equal(annex.screens.at(-1)[0],'Listo para emitir');
+ const annex=device({}, {handler:(name,args)=>{
+  if(name==='fd31SignAnnexSGD'){
+   assert.equal(args[3].type,'VB_AVANZADA','El visto bueno usa únicamente el sello corto');
+   assert.equal(args[3].emitAfterSign,undefined);
+   return {ok:true,completedRequest:{id:'REQ',action:'VISTO_BUENO'},nextRequest:{requestId:'NEXT'}};
+  }
+ }});
+ annex.ui.mode='annex';
+ Object.assign(annex.ui.doc,{annexId:'ANX',requestId:'REQ',requestedAction:'VISTO_BUENO'});
+ annex.nodes.fd3SignType.value='AVANZADA';
+ let nextRequest;
+ annex.c.fdApplyAnnexActionLocal42_=receipt=>{nextRequest=receipt.nextRequest.requestId;};
+ for(const fn of ['fdSigningFinishExternal_','fdSigningDone_'])vm.runInContext(source(fn),annex.c);
+ await annex.c.fdSignUI();
+ assert.equal(nextRequest,'NEXT');assert.equal(annex.ui.doc,null);
+ assert.deepEqual(annex.calls.map(x=>x.name),['fd31SignAnnexSGD']);
+ assert.deepEqual(annex.routes,['annex-signatures']);
+ assert.equal(annex.screens.length,0);
+ assert.match(annex.messages.at(-1),/Visto bueno registrado/);
+
+ const draftAnnex=device({});
+ draftAnnex.nodes.refsArea={};
+ draftAnnex.c.fdApplyAnnexActionLocal42_=()=>{};
+ for(const fn of ['fdSigningFinishExternal_','fdSigningDone_'])vm.runInContext(source(fn),draftAnnex.c);
+ await draftAnnex.c.fdSigningDone_({completedRequest:{action:'FIRMA'}},'annex');
+ assert.equal(draftAnnex.ui.doc,null);
+ assert.deepEqual(draftAnnex.routes,[]);
+ assert.deepEqual(draftAnnex.calls.map(x=>x.name),['getDraftStateSGD']);
+ assert.equal(draftAnnex.rendered.length,1);
  const proveido=device({complete:true});proveido.ui.doc.type='PROVEIDO';await proveido.c.fdContinueEmission();
  assert.deepEqual(proveido.calls.map(x=>x.name),['PROVEIDO_CONTINUE']);
 
@@ -99,8 +126,6 @@ function device(server,options={}){
   d.ui.doc.type='PROVEIDO';
   d.nodes.fdSignButton.dataset={signAndEmit:'proveido'};
   d.nodes.fdSignButton.textContent='Firmar y emitir proveído';
-  vm.runInContext(source('fdCanSignAndEmitProveido_'),d.c);
-  vm.runInContext(source('fdEmitProveidoAfterSign39_').split('\nfdContinueEmission=')[0],d.c);
   d.c.confirm=()=>{throw Error('El proveído no debe abrir una confirmación adicional');};
  }
  const automaticProveido=device({}, {handler:(name,args,{server})=>{
@@ -184,6 +209,7 @@ function device(server,options={}){
   assert.deepEqual(signOnly.calls,[]);
   assert.match(signOnly.nodes.fdError.textContent,/ya no está disponible/);
   signOnly.nodes.fdSignButton.dataset.signAndEmit='false';
+  signOnly.ui.vbPlacement={page:0};
   await signOnly.c.fdSignUI();
   assert.equal(signOnly.calls[0].args[2].emitAfterSign,undefined);
   assert.deepEqual(signOnly.routes,[]);
@@ -214,9 +240,36 @@ function device(server,options={}){
   if(name==='fdSignRecoverySGD')return{...outcome(),found:true};
  }});
  enableSignAndEmit(unresolved);await unresolved.c.fdSignUI();
- assert.deepEqual(unresolved.calls.map(x=>x.name),['fdSignSGD','fdSignRecoverySGD']);
- assert.equal(unresolved.screens.at(-1)[0],'Confirmación de envío pendiente');
- assert.deepEqual(unresolved.routes,[]);
+ assert.deepEqual(unresolved.calls.map(x=>x.name),['fdSignSGD','fdSignRecoverySGD','sendDocumentSGD']);
+ assert.deepEqual(unresolved.calls.at(-1).args,['TOKEN-A','DOC-test','signed-hash']);
+ assert.deepEqual(unresolved.routes,['sent']);
+
+ const legacy=device({}, {confirm:false});
+ assert.equal(legacy.c.fdSigningEmissionMode_(legacy.ui.doc,'main'),'signed');
+ legacy.nodes.fdSignButton.dataset={signAndEmit:'signed'};
+ legacy.nodes.fd3SignType.value='ENCARGO';
+ await legacy.c.fdSignUI();
+ assert.equal(legacy.calls[0].args[2].type,'TITULAR');
+ assert.equal(legacy.calls[0].args[2].emitAfterSign,undefined);
+ assert.deepEqual(legacy.calls.map(x=>x.name),['fdSignSGD','sendDocumentSGD']);
+ assert.deepEqual(legacy.calls[1].args,['TOKEN-A','DOC-test','signed-hash']);
+ assert.deepEqual(legacy.routes,['sent']);
+
+ const pendingOwner=device({}, {handler:(name,args,{outcome})=>{
+  if(name==='fdSignSGD')return {...outcome(),canContinueEmission:false};
+ }});
+ pendingOwner.nodes.fdSignButton.dataset={signAndEmit:'signed'};
+ await pendingOwner.c.fdSignUI();
+ assert.deepEqual(pendingOwner.calls.map(x=>x.name),['fdSignSGD']);
+ assert.deepEqual(pendingOwner.routes,[]);
+
+ const legacyResolution=device({}, {confirm:false});
+ legacyResolution.ui.doc.type='RESOLUCION';
+ legacyResolution.ui.doc.resolutionMode=true;
+ legacyResolution.nodes.fdSignButton.dataset={signAndEmit:'signed'};
+ await legacyResolution.c.fdSignUI();
+ assert.deepEqual(legacyResolution.calls.map(x=>x.name),['fdSignSGD','sendDocumentSGD']);
+ assert.deepEqual(legacyResolution.routes,['sent']);
 
  const emittedReplay=device({complete:true,emitted:true});
  enableSignAndEmit(emittedReplay);await emittedReplay.c.fdSignUI();
