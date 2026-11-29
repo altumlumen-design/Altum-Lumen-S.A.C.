@@ -2,6 +2,20 @@
 const endpoint='https://script.google.com/macros/s/AKfycbxmkUxD9CrJQ4WkEPQnCFfu9x32HiJZOAZMKSkEcs9S9lFB3xSdRE8AzSJhbGC3mhVl/exec';
 const limit=20*1024*1024;
 const page=document.body.dataset.page;
+const params=new URLSearchParams(location.search);
+const legalIntake=page==='mesa'&&params.get('canal')==='estudio-juridico';
+const legalEmbedded=legalIntake&&params.get('vista')==='integrada';
+if(legalIntake){
+  document.body.dataset.canal='estudio-juridico';
+  if(legalEmbedded)document.body.dataset.vista='integrada';
+  document.title='Solicitudes al Estudio Jurídico | ALTUM LUMEN';
+  document.querySelector('.heading h1').textContent='Solicitudes al Estudio Jurídico';
+  document.querySelector('.heading .intro').textContent='Registra una consulta, un pedido de evaluación o una solicitud de cita. La Mesa de Partes emitirá el acuse para que puedas seguir tu expediente.';
+  document.querySelector('.guide ul').innerHTML='<li>Describe en pocas líneas qué necesitas resolver.</li><li>Indica la fecha de un plazo próximo, si lo conoces.</li><li>Conserva el acuse para dar seguimiento.</li>';
+  const back=document.querySelector('.site-header .return');
+  back.href='../ALTUM.Abogados-Asociados/';
+  back.textContent='Volver al estudio';
+}
 const app=document.querySelector('#app');
 const field=(name,label,attributes='required')=>`<label>${label}<input name="${name}" ${attributes}></label>`;
 const select=(name,label,options)=>`<label>${label}<select name="${name}" required>${options.map(([value,text])=>`<option value="${value}">${text}</option>`).join('')}</select></label>`;
@@ -31,6 +45,11 @@ ${field('addressee','Persona u oficina a quien diriges el documento (opcional)',
 </div><p class="support" id="intake-office">La Oficina de Trámite Documentario y Atención al Cliente deriva el documento a quien corresponda.</p>
 ${field('subject','Asunto','maxlength="300" required')}
 <label>Detalle <textarea name="detail" maxlength="3750" required></textarea></label></fieldset>`;
+const legalRequest=`<fieldset><legend>Tu solicitud</legend><div class="grid">
+${select('legalType','¿Qué necesitas?',[['Consulta jurídica','Consulta jurídica'],['Evaluación de un asunto','Evaluación de un asunto'],['Solicitud de cita','Solicitud de cita'],['Presentación de documentos','Presentación de documentos']])}
+${field('deadline','Próximo plazo (opcional)','type="date"')}
+</div>${field('subject','Asunto','maxlength="160" required')}
+<label>Cuéntanos brevemente qué ocurrió y qué necesitas resolver<textarea name="detail" maxlength="3000" required></textarea></label></fieldset>`;
 const claim=`<fieldset><legend>Producto o servicio</legend><div class="grid">
 ${select('productType','Tipo',[['','Selecciona una opción'],['Producto','Producto'],['Servicio','Servicio'],['No aplica','No aplica']])}
 ${field('amount','Monto reclamado en soles (opcional)','inputmode="decimal" maxlength="16" pattern="[0-9]+([.,][0-9]{1,2})?"')}
@@ -55,10 +74,10 @@ ${field('expediente','Número de expediente','placeholder="EXP-2026-000001" maxl
 <div class="password-row">${field('password','Contraseña de consulta','type="password" maxlength="48" required autocomplete="off" autocapitalize="none" spellcheck="false"')}<button type="button" class="secondary" id="toggle-password" aria-label="Mostrar contraseña de consulta" aria-pressed="false">Mostrar</button></div>
 </div><p></p>${captcha}${message}<button id="send">Consultar</button></form><section class="panel" id="result" hidden tabindex="-1"></section>`:
 `<form id="form" class="intake-form" aria-labelledby="form-title" autocomplete="off">
-<div class="form-heading"><h2 id="form-title">${claimForm?'Hoja de Reclamación':'Presentación de documentos'}</h2><p>Completa los campos. Los opcionales están indicados.</p></div>
-${person}${claimForm?claim:intake}
+<div class="form-heading"><h2 id="form-title">${legalIntake?'Registrar solicitud':claimForm?'Hoja de Reclamación':'Presentación de documentos'}</h2><p>Completa los campos. Los opcionales están indicados.</p></div>
+${person}${legalIntake?legalRequest:claimForm?claim:intake}
 <fieldset><legend>Documentos adjuntos</legend>
-${page==='mesa'?'<label>Documento principal (PDF obligatorio) <small>Un archivo de hasta 20 MB.</small><input id="principal" type="file" accept=".pdf,application/pdf" required></label>':''}
+${legalIntake?'<p class="support">Se genera un PDF con tu solicitud. Puedes adjuntar documentos adicionales si los tienes.</p>':page==='mesa'?'<label>Documento principal (PDF obligatorio) <small>Un archivo de hasta 20 MB.</small><input id="principal" type="file" accept=".pdf,application/pdf" required></label>':''}
 <label>Copias y anexos (PDF opcionales) <small>Hasta 20 MB en conjunto. Puedes agregarlos uno por uno.</small><input id="annex" type="file" accept=".pdf,application/pdf" multiple></label>
 <p id="attachment-feedback" role="status"></p>
 <ol id="files" aria-label="Documentos que se enviarán"></ol></fieldset>
@@ -67,6 +86,17 @@ ${permissions}
 <section class="panel" id="result" hidden tabindex="-1"></section>`;
 const form=document.querySelector('#form'),send=document.querySelector('#send'),result=document.querySelector('#result'),feedback=document.querySelector('#message');
 const refreshButton=document.querySelector('#refresh');
+if(legalIntake){
+  form.elements.person.value='natural';
+  const topic=[...(params.get('tema')||'').trim()].slice(0,140).join('');
+  if(topic)form.elements.subject.value=topic;
+}
+if(legalEmbedded&&window.parent!==window){
+  new ResizeObserver(()=>{
+    const height=Math.ceil(document.body.getBoundingClientRect().height);
+    window.parent.postMessage({type:'altum:legal-intake-height',height},location.origin);
+  }).observe(document.body);
+}
 let challenge,annexes=[],operation;
 let busy=false,challengePending=false;
 const formControls=()=>[...form.querySelectorAll('input, select, textarea, button')].filter(control=>control!==send&&control!==refreshButton);
@@ -160,7 +190,7 @@ if(page!=='consulta'){
     form.elements.idNumber.pattern=dni?'[0-9]{8}':'[A-Za-z0-9\\-]{4,20}';
     form.elements.idNumber.maxLength=dni?8:20;
     for(const name of ['company','ruc']){form.elements[name].required=company;form.elements[name].disabled=!company;}
-    if(page==='mesa'){
+    if(page==='mesa'&&!legalIntake){
       const other=form.elements.docType.value==='Otro';
       document.querySelector('#other').hidden=!other;
       form.elements.other.required=other;form.elements.other.disabled=!other;
@@ -225,12 +255,42 @@ function receiptPdf(exp,password,date,url){
     '<< /Type /Annot /Subtype /Link /Rect [60 443 360 468] /Border [0 0 0] /A << /S /URI /URI '+literal(url)+' >> >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'
   ];
+  return pdfBlob(entries);
+}
+function pdfBlob(entries){
   let pdf='%PDF-1.4\n';
   const offsets=entries.map((entry,i)=>{const offset=pdf.length;pdf+=(i+1)+' 0 obj\n'+entry+'\nendobj\n';return offset;});
   const xref=pdf.length;
   const count=entries.length+1;
   pdf+='xref\n0 '+count+'\n0000000000 65535 f \n'+offsets.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
   return new Blob([pdf],{type:'application/pdf'});
+}
+function legalRequestPdf(fields){
+  const hex=value=>[...value.normalize('NFC')].map(char=>{
+    const code=char.codePointAt(0);
+    return (code>=32&&code<=255?code:63).toString(16).padStart(2,'0');
+  }).join('');
+  const deadline=fields.deadline?fields.deadline.split('-').reverse().join('/'):'';
+  const text=[fields.legalType,'Asunto: '+fields.subject,'Solicitante: '+fields.name];
+  if(fields.company)text.push('Organización: '+fields.company);
+  if(deadline)text.push('Próximo plazo indicado: '+deadline);
+  text.push('','Detalle:',fields.detail);
+  const lines=text.join('\n').split(/\r?\n/).flatMap(line=>line.match(/.{1,68}(?:\s|$)|.{1,68}/gu)||['']);
+  const entries=['<< /Type /Catalog /Pages 2 0 R >>','',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
+  const pages=[];
+  for(let offset=0;offset<lines.length;offset+=41){
+    const pageId=entries.length+1,streamId=pageId+1;
+    pages.push(pageId+' 0 R');
+    const content=[
+      'BT /F1 18 Tf 48 785 Td <'+hex('Solicitud al Estudio Jurídico ALTUM')+'> Tj ET',
+      ...lines.slice(offset,offset+41).map((line,row)=>'BT /F1 11 Tf 48 '+(752-row*16)+' Td <'+hex(line.trim())+'> Tj ET')
+    ].join('\n')+'\n';
+    entries.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+streamId+' 0 R >>',
+      '<< /Length '+content.length+' >>\nstream\n'+content+'endstream');
+  }
+  entries[1]='<< /Type /Pages /Kids ['+pages.join(' ')+'] /Count '+pages.length+' >>';
+  return new File([pdfBlob(entries)],'Solicitud-al-Estudio-Juridico.pdf',{type:'application/pdf',lastModified:0});
 }
 function receipt(data,password){
   const url=new URL('consultar-expediente.html',location.href).href;
@@ -247,9 +307,18 @@ function receipt(data,password){
   form.reset();annexes=[];operation=null;form.hidden=true;
 }
 function submissionData(fields,communications){
-  const {confirmEmail,privacyConsent,emailNotifications,productType,product,amount,representative,request,detail,...data}=fields;
+  const {confirmEmail,privacyConsent,emailNotifications,productType,product,amount,representative,request,detail,legalType,deadline,...data}=fields;
   // El canal público del SGD conserva el pedido y las autorizaciones en el detalle del expediente.
   const parts=[];
+  if(legalIntake){
+    data.docType='Solicitud';
+    data.number='';
+    data.other='';
+    data.addressee='Subdirección de Servicios Legales';
+    data.subject=legalType+' · '+fields.subject.trim();
+    parts.push('Origen: Portal de ALTUM Abogados & Asociados.');
+    if(deadline)parts.push('Próximo plazo indicado: '+deadline.split('-').reverse().join('/')+'.');
+  }
   if(claimForm){
     parts.push('Bien o servicio: '+[productType,product?.trim()].filter(Boolean).join(' · '));
     if(amount)parts.push('Monto reclamado (S/): '+amount.trim());
@@ -280,7 +349,8 @@ async function submit(e){
       presentTrack(await rpc('track',{...proof,...fields}));
       form.elements.password.value='';
     }else{
-      const main=document.querySelector('#principal')?.files[0],files=main?[main,...annexes]:[...annexes];
+      const main=legalIntake?legalRequestPdf(fields):document.querySelector('#principal')?.files[0];
+      const files=main?[main,...annexes]:[...annexes];
       if(files.length>30||files.some(f=>f.size<8||f.size>limit||f.name.length>180||!/\.pdf$/i.test(f.name)))throw Error('Revisa que los adjuntos sean archivos PDF de hasta 20 MB.');
       if(annexes.reduce((sum,f)=>sum+f.size,0)>limit)throw Error('Los anexos juntos pueden pesar hasta 20 MB.');
       const manifest=files.map(f=>({name:f.name,size:f.size})),snapshot=JSON.stringify([fields,manifest,files.map(f=>f.lastModified)]);

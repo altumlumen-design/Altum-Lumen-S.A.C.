@@ -17,6 +17,11 @@ main{padding-block:1.7rem 3rem;min-height:75vh}
 [data-page=libro]{--accent:#952b42;--tint:#f9eff2}
 [data-page=consulta]{--accent:#375b82;--tint:#eef3fa}
 [data-page=verificacion]{--accent:#2c695f;--tint:#ecf6f2}
+body[data-canal="estudio-juridico"]{--blue:#132235;--accent:#876331;--tint:#f6eee0;--line:#ded8cd;background:#faf8f2}
+body[data-vista="integrada"]>.site-header,body[data-vista="integrada"]>.site-footer{display:none}
+body[data-vista="integrada"]>main{min-height:0;padding-block:0 1rem}
+body[data-vista="integrada"] .workspace{grid-template-columns:minmax(0,1fr)}
+body[data-vista="integrada"] .guide{display:none}
 .channel-mark{display:grid;place-items:center;flex:none;width:clamp(2.5rem,6vw,3.65rem);aspect-ratio:1;border:1px solid var(--line);border-radius:.7rem;background:#fff;color:var(--accent)}
 .channel-mark svg{width:55%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 h1{font-size:clamp(1.65rem,4.5vw,2.85rem);letter-spacing:-.025em;line-height:1.12;margin:0 0 .5rem}
