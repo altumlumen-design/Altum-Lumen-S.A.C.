@@ -1,0 +1,36 @@
+name: Documentos legales del SGD
+
+on:
+  repository_dispatch:
+    types: [sgd-publication]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-publication-${{ github.event.client_payload.job }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'PyMuPDF==1.26.7'
+      - name: Actualizar y verificar la publicación
+        run: node scripts/publicar-resolucion.cjs
+        env:
+          ALTUM_PORTAL_ENDPOINT: ${{ vars.ALTUM_PORTAL_ENDPOINT }}
+          ALTUM_PORTAL_WORKER_KEY: ${{ secrets.ALTUM_PORTAL_WORKER_KEY }}
+          ALTUM_PORTAL_JOB: ${{ github.event.client_payload.job }}

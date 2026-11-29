@@ -8,7 +8,8 @@ const root = path.resolve(__dirname, '..');
 const base = 'https://altumlumen-design.github.io/Altum-Lumen-S.A.C./';
 const checkOnly = process.argv.includes('--check');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const {actos, gestion} = JSON.parse(read('data/publicaciones.json'));
+const {actos, gestion, retiradas = []} = JSON.parse(read('data/publicaciones.json'));
+const withdrawn = new Set(retiradas);
 const {personas} = JSON.parse(read('data/directorio.json'));
 const byCode = new Map(actos.map(record => [record.code, record]));
 const shortDate = new Intl.DateTimeFormat('es-PE', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
@@ -69,9 +70,11 @@ for (const record of actos) {
   assert(/^[a-z0-9-]+$/.test(record.id), `Identificador inválido: ${record.id}`);
   assert(record.title && record.type && record.office && record.summary, `Ficha incompleta: ${record.id}`);
   verifyPdf(record.pdf);
-  if (record.bundle || record.annex) {
+  if (record.bundle || record.annex || record.annexes) {
+    const annexes = record.annexes || [record.annex];
+    assert(annexes.length && new Set(annexes).size === annexes.length, 'Anexos inválidos: ' + record.id);
     verifyPdf(record.bundle);
-    verifyPdf(record.annex);
+    for (const annex of annexes) verifyPdf(annex);
   }
   verifyDate(record.issuedOn);
   assert(Number(record.issuedOn.slice(0, 4)) === record.year, `Año de emisión inválido: ${record.id}`);
@@ -90,7 +93,7 @@ for (const person of personas) {
     assert(groups.includes(role.group) && /^[^\s<>]+@[^\s<>]+$/.test(role.email), `Cargo inválido: ${role.title}`);
     const {code, article, label} = role.designation;
     if (code) {
-      assert(byCode.has(code) && Number.isSafeInteger(article) && article > 0, `Designación inválida: ${role.title}`);
+      assert((byCode.has(code) || withdrawn.has(code)) && Number.isSafeInteger(article) && article > 0, `Designación inválida: ${role.title}`);
     } else {
       assert(label, `Sustento ausente: ${role.title}`);
     }
@@ -222,7 +225,9 @@ function documentPage(item, isAct) {
   const crumbs = breadcrumb([['Documentos legales', documentPaths.index], section, [item.title]], depth);
   const related = isAct ? relatedDesignations(item) : [];
   const documents = item.bundle
-    ? pdfFile(item.bundle, 'Resolución y anexo', depth) + pdfFile(item.pdf, 'Resolución', depth) + pdfFile(item.annex, 'Anexo', depth)
+    ? pdfFile(item.bundle, item.annexes?.length>1?'Resolución y anexos':'Resolución y anexo', depth) +
+      pdfFile(item.pdf, 'Resolución', depth) +
+      (item.annexes || [item.annex]).map((file,index,all)=>pdfFile(file,all.length>1?'Anexo '+(index+1):'Anexo',depth)).join('')
     : pdfFile(item.pdf, isAct ? item.type : item.title, depth);
   const main = masthead(item.title, '', crumbs) + `
   <article class="layout content-section document-detail" aria-labelledby="extract-title">
@@ -460,7 +465,7 @@ ${extract ? `      <p class="designation-extract">${escape(extract)}</p>\n` : ''
         <span><strong>${escape(record.title)}</strong><small>Ver PDF</small></span>
         ${icon('external')}
       </a>` : `
-      <p class="registration-record"><span class="action-icon">${icon('document')}</span><strong>${escape(label)}</strong></p>`;
+      <p class="registration-record"><span class="action-icon">${icon('document')}</span><strong>${escape(label || (withdrawn.has(code)?'Resolución N.° '+code:''))}</strong></p>`;
   return `<aside class="role-designation" aria-labelledby="designation-title">
       <h2 id="designation-title">Norma de nombramiento</h2>${content}
     </aside>`;
@@ -470,7 +475,7 @@ function roleProfile(person, role) {
   const depth = '../../';
   const pagePath = rolePath(person, role);
   const title = person.name + ' · ' + roleName(role);
-  const designation = byCode.get(role.designation.code)?.title || role.designation.label;
+  const designation = byCode.get(role.designation.code)?.title || role.designation.label || 'Resolución N.° '+role.designation.code;
   const description = `${person.name}, ${roleName(role)} de Altum Lumen S.A.C. desde el ${writtenDate(role.effectiveOn)}. ${designation}.`;
   const crumbs = breadcrumb([['Directorio','directorio.html'], [roleName(role)]], depth);
   const main = `<div class="masthead"><div class="layout">

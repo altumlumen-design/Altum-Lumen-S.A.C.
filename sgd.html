@@ -518,7 +518,7 @@ async function resyncClock(){
 function go(page,refreshHome=true){
   const isMaster=app.session?.role==='MAESTRO';
   const operational=['home','entry','received','attention','delegated','forwarded','outbox','received-history','principal-signatures','annex-signatures','resolution-vb','sent','drafts','archive','tracking','agenda','new','expedientes','routes','firma','admin'];
-  if(isMaster&&operational.includes(page))page='master';
+  if(isMaster&&(operational.includes(page)||page==='publications'))page='master';
   if(app.session?.role==='APOYO'&&!['support-projects','new','delegated','profile'].includes(page))page='support-projects';
   if(page==='support-projects'&&app.session?.role!=='APOYO')page=isMaster?'master':'drafts';
   app.page=page;document.querySelectorAll('.nav button').forEach(b=>{
@@ -527,6 +527,7 @@ function go(page,refreshHome=true){
     if(active)b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   });
+  if(page==='publications')return renderPortalPublications_();
   if(page==='entry')return renderBox('ENTRADA','Bandeja de entrada');
   if(page==='delegated')return renderBox('DELEGADOS','Delegados');
   if(page==='forwarded')return renderBox('ENVIADOS','Enviados');
@@ -583,13 +584,137 @@ function renderHome(refresh=true){
  $('main').innerHTML=pageHead('Inicio','',`<button class="btn btn-primary" onclick="go('new')"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-add"></use></svg> Nuevo documento</button>`)+firmaNotice+
  `<div class="home-priority"><button class="home-priority-card urgent" type="button" onclick="go('received')"><div class="hp-top"><span class="hp-icon"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-inbox"></use></svg></span><strong data-home-count="pending"></strong></div><b>Por recibir</b><small>Documentos que todavía requieren recepción.</small></button><button class="home-priority-card" type="button" onclick="go('attention')"><div class="hp-top"><span class="hp-icon"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-activity"></use></svg></span><strong data-home-count="attentionWork"></strong></div><b>En atención</b><small>Recibidos y actuaciones actualmente abiertas.</small></button><button class="home-priority-card sign" type="button" onclick="go('annex-signatures')"><div class="hp-top"><span class="hp-icon"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-attachment-sign"></use></svg></span><strong data-home-count="annexSignaturePending"></strong></div><b>Anexos por firmar</b><small>Firmas y V°B° de anexos asignados a usted.</small></button><button class="home-priority-card sign" type="button" onclick="go('resolution-vb')"><div class="hp-top"><span class="hp-icon"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-approval"></use></svg></span><strong data-home-count="resolutionVbPending"></strong></div><b>V°B° de resoluciones</b><small>Actos resolutivos que esperan su visto bueno.</small></button></div>`+
  `<div class="home-secondary"><button class="metric" type="button" onclick="go('drafts')"><small>En proyecto</small><strong data-home-count="drafts"></strong></button><button class="metric" type="button" onclick="go('principal-signatures')"><small>Para firma</small><strong data-home-count="documentSignaturePending"></strong></button><button class="metric green" type="button" onclick="go('sent')"><small>Emitidos</small><strong data-home-count="sent"></strong></button></div>`+homeWorkQueues_()+
- `<div class="grid2"><section class="panel"><div class="panel-head"><h3>Acciones rápidas</h3></div><div class="panel-body"><div class="quick-links">${firmaNotice?'':`<button class="quick-link" type="button" onclick="go('firma')"><span class="quick-icon"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-certificate"></use></svg></span><span><b>Mi firma digital</b><small>${firma.status==='ACTIVO'?'Certificado y contraseña de firma':'Configurar firma digital'}</small></span></button>`}<button class="quick-link" type="button" onclick="go('expedientes')"><span class="quick-icon"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-folder"></use></svg></span><span><b>Expedientes</b><small>Consulta documental por expediente</small></span></button><button class="quick-link" type="button" onclick="go('tracking')"><span class="quick-icon"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-route"></use></svg></span><span><b>Seguimiento</b><small>Trazabilidad de documentos</small></span></button></div></div></section><section class="panel"><div class="panel-head"><h3>Accesos institucionales</h3></div><div class="panel-body"><div class="quick-links">${linkHtml||'<div class="helper">No hay accesos adicionales habilitados.</div>'}</div></div></section></div>`+
+ `<div class="grid2"><section class="panel"><div class="panel-head"><h3>Acciones rápidas</h3></div><div class="panel-body"><div class="quick-links">${firmaNotice?'':`<button class="quick-link" type="button" onclick="go('firma')"><span class="quick-icon"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-certificate"></use></svg></span><span><b>Mi firma digital</b><small>${firma.status==='ACTIVO'?'Certificado y contraseña de firma':'Configurar firma digital'}</small></span></button>`}<button class="quick-link" type="button" onclick="go('expedientes')"><span class="quick-icon"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-folder"></use></svg></span><span><b>Expedientes</b><small>Consulta documental por expediente</small></span></button><button class="quick-link" type="button" onclick="go('tracking')"><span class="quick-icon"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-route"></use></svg></span><span><b>Seguimiento</b><small>Trazabilidad de documentos</small></span></button><div id="portalPublicationSlot" style="display:contents"></div></div></div></section><section class="panel"><div class="panel-head"><h3>Accesos institucionales</h3></div><div class="panel-body"><div class="quick-links">${linkHtml||'<div class="helper">No hay accesos adicionales habilitados.</div>'}</div></div></section></div>`+
  `<div class="institutional-note"><b>SGD ALTUM LUMEN</b> · Gestión documental, trazabilidad y firma digital institucional.</div>`;
  setCounts(b.counts);
+ showPortalPublicationTile_();
  if(refresh)refreshBootstrap();
 }
 
 
+
+function portalPublicationOffice_(){
+ return app.session?.officeCode==='OIII'&&!['MAESTRO','APOYO'].includes(app.session.role);
+}
+async function showPortalPublicationTile_(){
+ const slot=$('portalPublicationSlot'),token=app.token;
+ if(!slot||!token||!portalPublicationOffice_())return;
+ try{
+  const availability=await api('getSgdPortalModuleSGD',token);
+  if(app.token!==token||$('portalPublicationSlot')!==slot||!availability?.enabled)return;
+  slot.innerHTML='<button class="quick-link" type="button" onclick="go(\'publications\')"><span class="quick-icon">'+sgdIcon_('document')+'</span><span><b>Gestor del portal</b><small>Publicaciones de Imagen Institucional</small></span></button>';
+ }catch(_){}
+}
+function portalPublicationStatus_(status){
+ return ({PENDIENTE:'Pendiente de publicación',SOLICITADA:'En trámite',
+  PUBLICADA:'Publicada',RETIRADA:'Retirada',ERROR:'Requiere revisión'})[status]||'Pendiente de publicación';
+}
+async function renderPortalPublications_(){
+ if(!portalPublicationOffice_()){go('home',false);return;}
+ $('main').innerHTML=pageHead('Gestor del portal','')+
+  '<section class="panel"><div class="panel-head"><h3>Publicaciones</h3></div><div class="panel-body" id="portalPublicationsBody" aria-live="polite">Cargando resoluciones…</div></section>';
+ const body=$('portalPublicationsBody'),token=app.token;
+ const current=()=>app.token===token&&$('portalPublicationsBody')===body;
+ try{
+  const rows=await api('listSgdPortalPublicationsSGD',token);
+  if(!current())return;
+  const action='<button class="btn btn-outline" type="button" onclick="renderPortalPublications_()">'+sgdIcon_('refresh')+' Actualizar</button>';
+  body.innerHTML='<div class="toolbar">'+action+'</div>'+(rows.length?rows.map(row=>
+   '<article class="signature-task-card"><div><h4>'+esc(row.number)+'</h4><p>'+esc(row.office)+' · '+esc(row.issuedAt)+'</p><p><strong>'+esc(portalPublicationStatus_(row.status))+
+   '</strong>'+(row.at?' · '+esc(row.at):'')+'</p></div><button class="btn btn-primary" type="button" data-id="'+esc(row.id)+'" onclick="openPortalPublication_(this.dataset.id)">'+
+   (row.status==='PENDIENTE'?'Preparar publicación':'Ver trámite')+'</button></article>').join(''):'<p class="empty">No hay resoluciones remitidas.</p>');
+ }catch(error){
+  if(current())body.textContent=error.message||'No se pudieron consultar las resoluciones.';
+ }
+}
+async function openPortalPublication_(id){
+ const token=app.token,body=$('portalPublicationsBody');
+ try{
+  const info=await api('getSgdPortalPublicationSGD',token,id);
+  if(app.token!==token||$('portalPublicationsBody')!==body)return;
+  const events=info.events||[],last=events.at(-1),pending=['SOLICITADA','ERROR'].includes(last?.status);
+  const canPrepare=info.canPublish&&!pending&&last?.status!=='PUBLICADA';
+  const publicUrl=last?.status==='PUBLICADA'&&/^https:\/\/altumlumen-design\.github\.io\/Altum-Lumen-S\.A\.C\.\/actos\/[a-z0-9-]+\.html$/.test(last.url)?last.url:'';
+  const timeline=events.length?'<details><summary>Historial del trámite</summary><ol>'+events.map(event=>'<li>'+esc(portalPublicationStatus_(event.status))+
+   ' · '+esc(event.operation==='RETIRAR'?'Retiro':'Publicación')+' · '+esc(event.at)+' · '+esc(event.actor)+(event.reason?'<p>'+esc(event.reason)+'</p>':'')+'</li>').join('')+'</ol></details>':'';
+  const authoring=canPrepare?'<div class="field"><label for="portalPubJson">Importar datos desde un JSON</label><input id="portalPubJson" type="file" accept=".json,application/json"></div>'+
+    '<div class="field"><label for="portalPubArticle">Artículo 1</label><textarea class="control" id="portalPubArticle" rows="3" maxlength="3500"></textarea>'+
+    (info.ai?'<button class="btn btn-outline" type="button" onclick="suggestPortalPublication_(this)">Sugerir extracto con IA</button>':'')+'</div>'+
+    '<div class="field"><label for="portalPubSummary">Extracto público</label><textarea class="control" id="portalPubSummary" rows="2" maxlength="460" required></textarea></div>'+
+    (info.annexes.length?'<fieldset><legend>Anexos que se publicarán</legend>'+info.annexes.map(file=>'<label class="fdConsentLine"><input type="checkbox" name="portalPubAnnex" value="'+esc(file.id)+'">'+esc(file.name)+'</label>').join('')+'</fieldset>':'')+
+    '<label class="fdConsentLine"><input id="portalPubConsent" type="checkbox" required> Revisé el extracto y confirmo que los PDF seleccionados pueden hacerse públicos.</label>':'';
+  const withdrawal=last?.status==='PUBLICADA'?'<div class="field"><label for="portalPubReason">Motivo del retiro</label><textarea class="control" id="portalPubReason" rows="2" maxlength="700" required></textarea></div>':'';
+  const footer=(canPrepare?'<button class="btn btn-primary" type="button" onclick="submitPortalPublication_(this,\'PUBLICAR\')">Publicar en el portal</button>':
+    pending?'<button class="btn btn-outline" type="button" onclick="submitPortalPublication_(this,\'REINTENTAR\')">Reintentar trámite</button>':
+    last?.status==='PUBLICADA'?'<button class="btn btn-outline" type="button" onclick="submitPortalPublication_(this,\'RETIRAR\')">Retirar del portal</button>':'')+
+    '<button class="btn btn-outline" type="button" onclick="closeModal()">Cerrar</button>';
+  showWideModal('Publicación de resolución','<div id="portalPubItem" data-id="'+esc(id)+'" data-revision="'+esc(last?.revision||'')+'"><h3>'+esc(info.number)+'</h3>'+
+   (info.record?'<p>'+esc(info.record.office)+' · '+esc(info.record.issuedOn)+'</p>':'')+
+   (info.canPublish?'<button class="btn btn-outline" type="button" onclick="previewDocumentPdf(this.closest(\'[data-id]\').dataset.id)">Ver PDF oficial</button>':'')+
+   (publicUrl?' <a class="btn btn-outline" href="'+esc(publicUrl)+'" target="_blank" rel="noopener">Ver ficha pública</a>':'')+
+   '<p><strong>'+esc(portalPublicationStatus_(last?.status))+'</strong></p>'+timeline+authoring+withdrawal+
+   '<p id="portalPubMessage" role="status" aria-live="polite"></p></div>',footer);
+  const input=$('portalPubJson');
+  if(input&&info.record)input.onchange=()=>importPortalPublication_(input,info.record);
+ }catch(error){
+  if(app.token===token&&$('portalPublicationsBody')===body)err(error);
+ }
+}
+async function importPortalPublication_(input,record){
+ const panel=$('portalPubItem'),message=$('portalPubMessage'),file=input.files?.[0];
+ if(!file)return;
+ try{
+  if(file.size>65536)throw Error('El JSON supera 64 KB.');
+  const item=JSON.parse(await file.text());
+  if(!item||typeof item!=='object'||Array.isArray(item)||item.code!==record.code||
+    (item.issuedOn&&item.issuedOn!==record.issuedOn)||!String(item.article1||item.summary||'').trim()){
+   throw Error('El JSON debe corresponder al correlativo de esta resolución e incluir el artículo 1 o el extracto.');
+  }
+  if((item.article1!=null&&(typeof item.article1!=='string'||item.article1.length>3500))||
+    (item.summary!=null&&(typeof item.summary!=='string'||item.summary.length>460)))throw Error('Revisa la extensión del artículo o del extracto.');
+  if($('portalPubItem')!==panel)return;
+  $('portalPubArticle').value=item.article1||'';
+  $('portalPubSummary').value=item.summary||'';
+  message.textContent='Datos importados. Revísalos con el PDF oficial.';
+ }catch(error){if($('portalPubItem')===panel)message.textContent=error instanceof SyntaxError?'El archivo no es un JSON válido.':error.message;}
+}
+async function suggestPortalPublication_(button){
+ const panel=$('portalPubItem'),message=$('portalPubMessage'),token=app.token;
+ const article=$('portalPubArticle').value.trim();
+ if(!article){message.textContent='Ingresa el texto del artículo 1.';return;}
+ button.disabled=true;
+ message.textContent='Preparando el extracto…';
+ try{
+  const result=await api('suggestSgdPortalExtractSGD',token,panel.dataset.id,article);
+  if(token!==app.token||$('portalPubItem')!==panel)return;
+  const summary=$('portalPubSummary');
+  if(!summary.value.trim()||window.confirm('¿Reemplazar el extracto actual por la sugerencia?'))summary.value=result.extract;
+  message.textContent='Revisa la propuesta antes de publicar.';
+ }catch(error){if(token===app.token&&$('portalPubItem')===panel)message.textContent=error.message;}
+ finally{button.disabled=false;}
+}
+async function submitPortalPublication_(button,operation){
+ const panel=$('portalPubItem'),message=$('portalPubMessage'),token=app.token;
+ const request={operation,expected:panel.dataset.revision||''};
+ if(operation==='PUBLICAR'){
+  request.summary=$('portalPubSummary').value.trim();
+  request.confirmed=$('portalPubConsent').checked;
+  request.annexes=Array.from(panel.querySelectorAll('[name="portalPubAnnex"]:checked'),input=>input.value);
+  if(!request.summary||!request.confirmed){message.textContent='Completa el extracto y confirma los archivos públicos.';return;}
+ }else if(operation==='RETIRAR'){
+  request.reason=$('portalPubReason').value.trim();
+  if(!request.reason){message.textContent='Indica el motivo del retiro.';return;}
+ }
+ button.disabled=true;message.textContent='Registrando la solicitud…';
+ try{
+  const result=await api('requestSgdPortalPublicationSGD',token,panel.dataset.id,request);
+  if(token!==app.token||$('portalPubItem')!==panel)return;
+  closeModal();
+  toast(result.queued?'Solicitud registrada. El resultado se mostrará en Publicaciones.':'Solicitud guardada. GitHub no confirmó el inicio. Usa «Reintentar trámite».');
+  renderPortalPublications_();
+ }catch(error){if(token===app.token&&$('portalPubItem')===panel)message.textContent=error.message;}
+ finally{button.disabled=false;}
+}
 
 let mySignatureState240=null;
 let mySignatureBusy240=false;
