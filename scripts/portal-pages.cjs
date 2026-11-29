@@ -35,7 +35,7 @@ const services = [
     fields:['Estudios, proyectos y expedientes técnicos', 'Consultoría, supervisión y ejecución de obras', 'Control técnico, seguridad y gestión socioambiental'],
   },
   {
-    id:'legal', short:'Asesoría jurídica', name:'Altum Abogados & Asociados',
+    id:'legal', short:'Estudio jurídico', name:'Estudio Jurídico ALTUM Abogados y Asociados',
     image:'altum-abogados.png', code:'00021-2026-AL/GG',
     office:'Subdirección de Servicios Legales', site:'https://altumlumen-design.github.io/ALTUM.Abogados-Asociados/',
     brief:'Asesoría, defensa y representación legal.',
@@ -186,7 +186,7 @@ module.exports = function portalViews({icon, escape, masthead, breadcrumb, time,
       <h2 id="service-offer">Qué ofrece</h2>
       <p>${service.description}</p>
       <ul class="service-fields">${service.fields.map(field => `<li>${field}</li>`).join('')}</ul>
-      <a class="button button-primary" href="${service.site || 'mailto:' + emails.services}"${service.site ? ' target="_blank" rel="noopener"' : ''}>${service.site ? 'Abrir sitio de la línea' : 'Consultar sobre obras e inversiones'} ${icon(service.site ? 'external' : 'mail')}</a>
+      <a class="button button-primary" href="${service.site || 'mailto:' + emails.services}"${service.site ? ' target="_blank" rel="noopener"' : ''}>${service.id === 'legal' ? 'Visitar el estudio jurídico' : service.site ? 'Abrir sitio de la línea' : 'Consultar sobre obras e inversiones'} ${icon(service.site ? 'external' : 'mail')}</a>
     </section>
     <aside class="identity-panel" aria-labelledby="service-reference">
       <h2 id="service-reference">Información institucional</h2>

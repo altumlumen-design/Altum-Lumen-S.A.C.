@@ -8,7 +8,7 @@ const legalEmbedded=legalIntake&&params.get('vista')==='integrada';
 if(legalIntake){
   document.body.dataset.canal='estudio-juridico';
   if(legalEmbedded)document.body.dataset.vista='integrada';
-  document.title='Solicitudes al Estudio Jurídico | ALTUM LUMEN';
+  document.title='Solicitudes | Estudio Jurídico ALTUM Abogados y Asociados';
   document.querySelector('.heading h1').textContent='Solicitudes al Estudio Jurídico';
   document.querySelector('.heading .intro').textContent='Registra una consulta o solicita una sesión virtual para que podamos entender tu caso. La Mesa de Partes emitirá el acuse para que puedas seguir tu expediente.';
   document.querySelector('.guide ul').innerHTML='<li>Describe en pocas líneas qué necesitas resolver.</li><li>Indica la fecha de un plazo próximo, si lo conoces.</li><li>Conserva el acuse para dar seguimiento.</li>';
@@ -317,7 +317,7 @@ function submissionData(fields,communications){
     data.other='';
     data.addressee='Subdirección de Servicios Legales';
     data.subject=legalType+' · '+fields.subject.trim();
-    parts.push('Origen: Portal de ALTUM Abogados & Asociados.');
+    parts.push('Origen: Portal del Estudio Jurídico ALTUM Abogados y Asociados.');
     if(deadline)parts.push('Próximo plazo indicado: '+deadline.split('-').reverse().join('/')+'.');
   }
   if(claimForm){
