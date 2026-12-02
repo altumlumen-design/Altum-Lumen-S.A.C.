@@ -508,6 +508,17 @@
       "bundle": "documentos/actos-resolutivos/2026/direccion-academica/RDA-00015-2026-AL-DA-con-anexo.pdf"
     },
     {
+      "id": "00016-2026-al-da",
+      "code": "00016-2026-AL/DA",
+      "title": "Resolución Directoral N.° 00016-2026-AL/DA",
+      "type": "Resolución Directoral",
+      "office": "Dirección Académica",
+      "year": 2026,
+      "issuedOn": "2026-11-30",
+      "summary": "Aprueba el Diplomado Especializado en Gobernabilidad y Gestión Pública, integrado por cinco cursos. Se desarrolla del 14 al 27 de diciembre de 2026 en modalidad virtual, con 240 horas académicas y 15 créditos.",
+      "pdf": "documentos/actos-resolutivos/2026/direccion-academica/RDA-00016-2026-AL-DA.pdf"
+    },
+    {
       "id": "00001-2026-al-dadm",
       "code": "00001-2026-AL/DADM",
       "title": "Resolución Directoral N.° 00001-2026-AL/DADM",
