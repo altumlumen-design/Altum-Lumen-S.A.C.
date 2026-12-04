@@ -293,10 +293,18 @@ function legalRequestPdf(fields){
   entries[1]='<< /Type /Pages /Kids ['+pages.join(' ')+'] /Count '+pages.length+' >>';
   return new File([pdfBlob(entries)],'Solicitud-al-Estudio-Juridico.pdf',{type:'application/pdf',lastModified:0});
 }
-function receipt(data,password){
+function saveReceiptFile(file,name){
+  const link=element('a','');
+  link.download=name;
+  link.href=URL.createObjectURL(file);
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+function receipt(data,password,files){
   const url=new URL('consultar-expediente.html',location.href).href;
   const formatted=password.match(/.{4}/g).join('-'),details=element('dl','');
   for(const [label,value] of [['Expediente',data.expediente],['Fecha de ingreso',data.date],['Contraseña de consulta',formatted]])details.append(element('dt',label),element('dd',value));
+  if(data.simpleNumber)details.append(element('dt','Número interno'),element('dd',data.simpleNumber));
   details.append(element('dt','Medio indicado'),element('dd',operation.communications));
   const download=element('a','Descargar acuse en PDF');
   download.className='button';download.download='Acuse-'+data.expediente+'.pdf';
@@ -305,6 +313,43 @@ function receipt(data,password){
   const track=element('a','Consultar expediente');track.href=url;track.target='_blank';track.rel='noopener';
   const actions=element('div','');actions.className='actions';actions.append(download,track);
   result.replaceChildren(element('h2','Expediente ingresado'),details,actions);
+  if(page==='mesa'){
+    if(data.fichaAvailable){
+      const auth={id:operation.id,password};
+      const ficha=element('button','Descargar ficha de ingreso');
+      ficha.type='button';
+      const feedback=element('p','');
+      feedback.setAttribute('role','status');
+      feedback.hidden=true;
+      ficha.onclick=async()=>{
+        ficha.disabled=true;
+        feedback.hidden=false;
+        feedback.textContent='Preparando la ficha…';
+        try{
+          const copy=await rpc('fichaCopy',auth);
+          const bytes=Uint8Array.from(atob(copy.base64),char=>char.charCodeAt(0));
+          saveReceiptFile(new Blob([bytes],{type:'application/pdf'}),copy.name);
+          feedback.hidden=true;
+        }catch(error){feedback.textContent=error.message||'No se pudo descargar la ficha. Inténtalo de nuevo.';}
+        finally{ficha.disabled=false;}
+      };
+      actions.prepend(ficha);
+      result.append(feedback);
+    }
+    if(files.length){
+      const list=element('ul','');
+      files.forEach((file,index)=>{
+        const item=element('li','');
+        const link=element('a',file.name);
+        link.href=URL.createObjectURL(file);
+        link.download=file.name;
+        window.addEventListener('pagehide',event=>{if(!event.persisted)URL.revokeObjectURL(link.href);});
+        item.append(link,document.createTextNode(index===0?' · Documento principal':' · Anexo'));
+        list.append(item);
+      });
+      result.append(element('h3','Archivos presentados'),list);
+    }
+  }
   form.reset();annexes=[];operation=null;form.hidden=true;
 }
 function submissionData(fields,communications){
@@ -343,8 +388,8 @@ async function submit(e){
   try{
     if(operation?.commitPending){
       status('Confirmando el registro anterior…');
-      const {id,password}=operation;
-      receipt(await rpc('commit',{id,password}),password);
+      const {id,password,files}=operation;
+      receipt(await rpc('commit',{id,password}),password,files);
     }else if(page==='consulta'){
       status('Consultando expediente…');
       presentTrack(await rpc('track',{...proof,...fields}));
@@ -371,8 +416,9 @@ async function submit(e){
         }
       }
       status('Registrando expediente…');
+      operation.files=files;
       operation.commitPending=true;
-      receipt(await rpc('commit',auth),password);
+      receipt(await rpc('commit',auth),password,files);
     }
     status('');result.hidden=false;result.focus();
   }catch(error){status(error.message||'Inténtalo de nuevo.',true);}
