@@ -2,10 +2,12 @@
 const endpoint='https://script.google.com/macros/s/AKfycbxmkUxD9CrJQ4WkEPQnCFfu9x32HiJZOAZMKSkEcs9S9lFB3xSdRE8AzSJhbGC3mhVl/exec';
 const limit=20*1024*1024;
 const page=document.body.dataset.page;
+const portal=document.body.dataset.portal||'';
+const centerPortal=portal==='centro-formacion',studioPortal=portal==='estudio-juridico';
 const params=new URLSearchParams(location.search);
-const legalIntake=page==='mesa'&&params.get('canal')==='estudio-juridico';
+const legalIntake=page==='mesa'&&(studioPortal||params.get('canal')==='estudio-juridico');
 const legalEmbedded=legalIntake&&params.get('vista')==='integrada';
-if(legalIntake){
+if(legalIntake&&!studioPortal){
   document.body.dataset.canal='estudio-juridico';
   if(legalEmbedded)document.body.dataset.vista='integrada';
   document.title='Solicitudes | Estudio Jurídico ALTUM Abogados y Asociados';
@@ -16,10 +18,11 @@ if(legalIntake){
   back.href='../ALTUM.Abogados-Asociados/';
   back.textContent='Volver al estudio';
 }
+if(studioPortal&&legalEmbedded)document.body.dataset.vista='integrada';
 const app=document.querySelector('#app');
 const field=(name,label,attributes='required')=>`<label>${label}<input name="${name}" ${attributes}></label>`;
 const select=(name,label,options)=>`<label>${label}<select name="${name}" required>${options.map(([value,text])=>`<option value="${value}">${text}</option>`).join('')}</select></label>`;
-const captcha=`<div class="captcha"><label><span id="question">Comprobación de seguridad</span><input name="answer" inputmode="numeric" pattern="[0-9]{1,2}" required autocomplete="off"></label><button type="button" id="refresh" class="secondary">Actualizar comprobación</button></div>`;
+const captcha=`<div class="captcha"><label><span id="question" aria-live="polite">Comprobación de seguridad</span><input name="answer" inputmode="numeric" pattern="[0-9]{1,2}" required autocomplete="off"></label><button type="button" id="refresh" class="secondary">Actualizar comprobación</button></div>`;
 const message='<p id="message" role="status" aria-live="polite"></p>';
 const docs=['Carta','Solicitud','Oficio','Informe','Escrito','Otro'];
 const claimForm=page==='libro';
@@ -42,13 +45,13 @@ ${select('docType','Tipo de documento',docs.map(v=>[v,v]))}
 ${field('number','Número del documento (si corresponde)','maxlength="80"')}
 <div id="other" hidden>${field('other','Especifica el tipo de documento','maxlength="80"')}</div>
 ${field('addressee','Persona u oficina a quien diriges el documento (opcional)','maxlength="120" aria-describedby="intake-office"')}
-</div><p class="support" id="intake-office">La Oficina de Trámite Documentario y Atención al Cliente deriva el documento a quien corresponda.</p>
-${field('subject','Asunto','maxlength="300" required')}
+</div><p class="support" id="intake-office">${centerPortal?'Si conoces el área del Centro de Formación, puedes indicarla aquí.':'La Oficina de Trámite Documentario y Atención al Cliente deriva el documento a quien corresponda.'}</p>
+${field('subject','Asunto',studioPortal?'maxlength="255" required':'maxlength="300" required')}
 <label>Detalle <textarea name="detail" maxlength="3750" required></textarea></label></fieldset>`;
-const legalRequest=`<fieldset><legend>Tu solicitud</legend><div class="grid">
+const legalOptions=`<div class="grid">
 ${select('legalType','¿Qué necesitas?',[['Consulta jurídica','Consulta jurídica'],['Solicitud de sesión virtual','Solicitar una sesión virtual'],['Evaluación de un asunto','Evaluación de un asunto'],['Presentación de documentos','Presentación de documentos']])}
-${field('deadline','Próximo plazo (opcional)','type="date"')}
-</div>${field('subject','Asunto','maxlength="160" required')}
+${field('deadline','Próximo plazo (opcional)','type="date"')}</div>`;
+const legalRequest=`<fieldset><legend>Tu solicitud</legend>${legalOptions}${field('subject','Asunto','maxlength="160" required')}
 <label>Cuéntanos brevemente qué ocurrió y qué necesitas resolver<textarea name="detail" maxlength="3000" required></textarea></label></fieldset>`;
 const claim=`<fieldset><legend>Producto o servicio</legend><div class="grid">
 ${select('productType','Tipo',[['','Selecciona una opción'],['Producto','Producto'],['Servicio','Servicio'],['No aplica','No aplica']])}
@@ -61,7 +64,7 @@ ${field('subject','Asunto','maxlength="300" required')}
 <label>Describe lo ocurrido <textarea name="detail" maxlength="2300" required></textarea></label>
 <label>¿Qué solución solicitas? <textarea name="request" maxlength="950" required></textarea></label></fieldset>`;
 const permissions=`<fieldset class="permissions"><legend>Datos personales y notificaciones</legend>
-<p>ALTUM LUMEN S.A.C. utilizará los datos y documentos que proporciones para registrar, atender y dar seguimiento a este ${procedure}. Consulta la <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
+<p>ALTUM LUMEN S.A.C. utilizará los datos y documentos que proporciones para registrar, atender y dar seguimiento a este ${procedure}. Consulta la <a href="${studioPortal?'../Altum-Lumen-S.A.C./privacidad.html':'privacidad.html'}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 <label class="check-option"><input type="checkbox" name="privacyConsent" value="si" required><span>Autorizo el tratamiento de mis datos personales para la gestión de este ${procedure}.</span></label>
 ${claimForm?`<div role="group" aria-labelledby="notification-help">
 <p class="support" id="notification-help">Elige cómo deseas recibir la respuesta y las comunicaciones de tu reclamo o queja.</p>
@@ -75,7 +78,7 @@ ${field('expediente','Número de expediente','placeholder="EXP-2026-000001" maxl
 </div><p></p>${captcha}${message}<button id="send">Consultar</button></form><section class="panel" id="result" hidden tabindex="-1"></section>`:
 `<form id="form" class="intake-form" aria-labelledby="form-title" autocomplete="off">
 <div class="form-heading"><h2 id="form-title">${legalIntake?'Registrar solicitud':claimForm?'Hoja de Reclamación':'Presentación de documentos'}</h2><p>Completa los campos. Los opcionales están indicados.</p></div>
-${person}${legalIntake?legalRequest:claimForm?claim:intake}
+${person}${studioPortal&&legalIntake?`<fieldset><legend>Motivo de contacto</legend>${legalOptions}</fieldset>${intake}`:legalIntake?legalRequest:claimForm?claim:intake}
 <fieldset><legend>Documentos adjuntos</legend>
 ${page==='mesa'&&!legalIntake?'<label id="legacy-principal">Documento principal (PDF obligatorio) <small>Un archivo de hasta 20 MB.</small><input id="principal" type="file" accept=".pdf,application/pdf" required></label>':''}
 <label>Copias y anexos (PDF opcionales) <small>Hasta 20 MB en conjunto. Puedes agregarlos uno por uno.</small><input id="annex" type="file" accept=".pdf,application/pdf" multiple></label>
@@ -165,7 +168,7 @@ async function prepareForm(){
 async function rpc(action,payload={}){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),120000);
   try{
-    const response=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain'},body:JSON.stringify({protocol:'sgd-mpv-v1',action,...payload}),signal:controller.signal});
+    const response=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain'},body:JSON.stringify({protocol:'sgd-mpv-v1',action,portal,...payload}),signal:controller.signal});
     const body=await response.json().catch(()=>null);
     if(!body?.ok)throw Error(body?.error||'El servicio está temporalmente indisponible.');
     return body.data;
@@ -234,12 +237,16 @@ if(page!=='consulta'){
   confirmEmail.addEventListener('input',matchEmail);
   if(claimForm){
     const showProduct=()=>{
+      const noProduct=Array.from(productType.options).find(option=>option.value==='No aplica');
+      noProduct.disabled=form.elements.claimType.value!=='Queja';
+      if(noProduct.disabled&&productType.value==='No aplica')productType.value='';
       const applicable=productType.value!=='No aplica';
       product.required=applicable;
       product.disabled=!applicable;
       product.closest('label').hidden=!applicable;
     };
     productType.addEventListener('change',showProduct);
+    form.elements.claimType.addEventListener('change',showProduct);
     showProduct();
   }
   const synchronize=()=>{
@@ -251,7 +258,7 @@ if(page!=='consulta'){
     form.elements.idNumber.pattern=dni?'[0-9]{8}':'[A-Za-z0-9\\-]{4,20}';
     form.elements.idNumber.maxLength=dni?8:20;
     for(const name of ['company','ruc']){form.elements[name].required=company;form.elements[name].disabled=!company;}
-    if(page==='mesa'&&!legalIntake){
+    if(page==='mesa'&&form.elements.docType){
       const other=form.elements.docType.value==='Otro';
       document.querySelector('#other').hidden=!other;
       form.elements.other.required=other;form.elements.other.disabled=!other;
@@ -309,7 +316,7 @@ function presentTrack(data){
   result.replaceChildren(element('h2',data.expediente),element('p','Estado: '+data.status),element('p','Oficina: '+data.offices.join(' · ')));
   const list=element('ol','');
   for(const movement of data.events)list.append(element('li',[movement.status,movement.office,movement.date].filter(Boolean).join(' · ')));
-  result.append(element('h3','Movimientos'),list);
+  result.append(element('h3','Movimientos'),data.events.length?list:element('p','No hay movimientos registrados.'));
 }
 function receiptPdf(exp,password,date,url){
   const literal=s=>'('+String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,' ').replace(/[\\()]/g,c=>'\\'+c)+')';
@@ -318,7 +325,7 @@ function receiptPdf(exp,password,date,url){
   const content=[
     '0.93 0.96 0.98 rg 36 412 523 394 re f',
     '0.07 0.25 0.35 rg 36 686 523 120 re f',
-    text('ALTUM LUMEN S.A.C.',62,773,11,'F2','1 1 1'),
+    text(centerPortal?'CENTRO DE FORMACION Y CAPACITACION PROFESIONAL':studioPortal?'ALTUM ABOGADOS & ASOCIADOS':'ALTUM LUMEN S.A.C.',62,773,11,'F2','1 1 1'),
     text('Acuse de ingreso',62,728,29,'F2','1 1 1'),
     text('EXPEDIENTE',62,653,10,'F2'),text(exp,62,628,20,'F2'),
     text('FECHA DE INGRESO',62,590,10,'F2'),text(date+' (Lima)',62,568,13),
@@ -394,10 +401,11 @@ function receipt(data,password,files){
   const track=element('a','Consultar expediente');track.href=url;track.target='_blank';track.rel='noopener';
   const actions=element('div','');actions.className='actions';actions.append(download,track);
   result.replaceChildren(element('h2','Expediente ingresado'),details,actions);
-  if(page==='mesa'||data.complaintAvailable){
-    if(data.fichaAvailable||data.complaintAvailable){
+  const complaintCopy=Boolean(data.complaintAvailable||(claimForm&&centerPortal));
+  if(page==='mesa'||complaintCopy){
+    if(data.fichaAvailable||complaintCopy){
       const auth={id:operation.id,password};
-      const ficha=element('button',data.complaintAvailable?'Descargar Hoja de Reclamación':'Descargar ficha de ingreso');
+      const ficha=element('button',complaintCopy?'Descargar Hoja de Reclamación':'Descargar ficha de ingreso');
       ficha.type='button';
       const feedback=element('p','');
       feedback.setAttribute('role','status');
@@ -407,7 +415,7 @@ function receipt(data,password,files){
         feedback.hidden=false;
         feedback.textContent='Preparando la descarga…';
         try{
-          const copy=await rpc(data.complaintAvailable?'complaintCopy':'fichaCopy',auth);
+          const copy=await rpc(complaintCopy?'complaintCopy':'fichaCopy',auth);
           const bytes=Uint8Array.from(atob(copy.base64),char=>char.charCodeAt(0));
           saveReceiptFile(new Blob([bytes],{type:'application/pdf'}),copy.name);
           feedback.hidden=true;
@@ -440,15 +448,13 @@ function submissionData(fields,communications){
   // El canal público del SGD conserva el pedido y las autorizaciones en el detalle del expediente.
   const parts=[];
   if(legalIntake){
-    data.docType='Solicitud';
-    data.number='';
-    data.other='';
-    data.addressee='Subdirección de Servicios Legales';
+    data.docType=data.docType||'Solicitud';
+    data.addressee=data.addressee||'Subdirección de Servicios Legales';
     data.subject=legalType+' · '+fields.subject.trim();
     parts.push('Origen: Portal del Estudio Jurídico ALTUM Abogados y Asociados.');
     if(deadline)parts.push('Próximo plazo indicado: '+deadline.split('-').reverse().join('/')+'.');
   }
-  if(signingEnabled){
+  if(signingEnabled||(claimForm&&centerPortal)){
     const description=[...parts,detail.trim()].join('\n\n');
     return {...data,detail:description,kind:page,channel:claimForm?'oficial':'',privacyConsent,emailNotifications,
       ...(claimForm?{productType,product:product||'',amount,representative,request}:{} )};
@@ -539,12 +545,17 @@ async function start(){
   try{
     if(page!=='consulta'){
       const settings=await rpc('config');
+      if(portal&&(settings.portal!==portal||settings.officeReady===false))throw Error('La bandeja de este portal está temporalmente indisponible.');
       signingEnabled=settings.formSigning===true;
       configPending=false;
       signingStep.hidden=!signingEnabled;
       const legacyUpload=document.querySelector('#principal');
       if(legacyUpload&&signingEnabled){legacyUpload.disabled=true;legacyUpload.required=false;document.querySelector('#legacy-principal').hidden=true;}
-      if(claimForm&&settings.provider)document.querySelector('#provider').append(document.createTextNode(' · '+settings.provider));
+      if(claimForm&&settings.provider){
+        const address=document.querySelector('#provider-address');
+        if(address)address.textContent=settings.provider;
+        else document.querySelector('#provider')?.append(document.createTextNode(' · '+settings.provider));
+      }
     }
     await refresh();
   }catch(error){status(error.message,true);}

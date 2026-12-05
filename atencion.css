@@ -52,7 +52,7 @@ legend{font-weight:700;font-size:1.28rem;margin-bottom:.85rem;padding:0;color:#1
 #intake-office{margin-bottom:.8rem}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem 1.4rem} .wide{grid-column:1/-1}
 label{display:block;font-weight:650} label small,.hint{font-weight:400;color:#40586b;display:block;margin:.25rem 0}
-input,select,textarea,button{font:inherit} input:not([type=checkbox]),select,textarea{display:block;width:100%;min-height:48px;padding:.55rem .7rem;border:1px solid #829caf;border-radius:.55rem;margin:.3rem 0 0;color:#142d41;background:white} textarea{min-height:6rem;resize:vertical}
+input,select,textarea,button{font:inherit} input:not([type=checkbox],[type=radio]),select,textarea{display:block;width:100%;min-height:48px;padding:.55rem .7rem;border:1px solid #829caf;border-radius:.55rem;margin:.3rem 0 0;color:#142d41;background:white} textarea{min-height:6rem;resize:vertical}
 :focus-visible{outline:3px solid #167ab1;outline-offset:3px}
 button,.button{display:inline-flex;align-items:center;min-height:44px;background:var(--blue);color:white;font-weight:700;border:1px solid transparent;border-radius:.55rem;padding:.58rem .95rem;cursor:pointer;text-decoration:none}
 button.secondary{background:white;color:#174a6b;border-color:#9bb1c0} button:disabled{opacity:.65;cursor:default}
@@ -68,6 +68,7 @@ button.secondary{background:white;color:#174a6b;border-color:#9bb1c0} button:dis
 .signing-step .form-preview-actions{align-items:center;margin:.75rem 0 1rem}
 .signing-step .form-preview-actions .button{background:#fff;color:#174a6b;border:1px solid #9bb1c0}
 .signing-step .attention-file-link{display:inline-block;margin:.2rem 0 .8rem}
+.signing-step .check-option{display:flex;align-items:flex-start;gap:.65rem;margin-top:.75rem}
 .signing-step #signed-file-status{font-size:.9rem;margin:.35rem 0;color:#123c54}
 .intake-form input[type=file]{font-weight:500}
 .password-row{display:flex;align-items:end;gap:.5rem}.password-row label{flex:1;min-width:0}

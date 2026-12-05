@@ -16,7 +16,14 @@ function mpvFormData_(input,portal){
   if(data.kind==='libro'&&!['si','no'].includes(input.emailNotifications))mpvError_('Elige el medio de respuesta.');
   data.privacyConsent='Sí';
   data.responseMethod=input.emailNotifications==='si'?'Correo electrónico':'Carta al domicilio indicado';
+  if(portal)data.portal=portal;
   return data;
+}
+
+function mpvFormBrand_(portal){
+  if(portal===MPV_CENTRO)return {name:MPV_CENTRO_NAME,ink:'#0b2940',accent:'#94703b'};
+  if(portal===MPV_ESTUDIO)return {name:MPV_ESTUDIO_NAME,ink:'#111922',accent:'#8f6727'};
+  return {name:'ALTUM LUMEN S.A.C.',ink:'#142c3b',accent:'#142c3b'};
 }
 
 function mpvFormTicketMac_(id,password,data,annexes,ticket){
@@ -35,6 +42,7 @@ function mpvFormTicketValid_(r,data,annexes){
 
 function mpvFormPdf_(data,ref,date,annexes,registration){
   const esc=mpvEscape_,book=data.kind==='libro';
+  const brand=mpvFormBrand_(data.portal);
   const formTitle=book?'Hoja de Reclamación':'Formulario Único de Trámite';
   const prop=(label,value)=>value?'<div class="field"><b>'+label+'</b><br>'+esc(value).replace(/\n/g,'<br>')+'</div>':'';
   const section=(title,content)=>'<section><h2>'+title+'</h2>'+content+'</section>';
@@ -47,13 +55,15 @@ function mpvFormPdf_(data,ref,date,annexes,registration){
   const signature=registration?'<p class="conformity"><b>Conformidad electrónica de quien presenta</b><br>'+esc(data.name)+' confirmó el contenido de esta hoja el '+esc(date)+' (Lima).</p>':book?'<p class="conformity">Vista previa. La conformidad se registra en el Libro Virtual.</p>':'<div class="signature">Firma de quien presenta</div>';
   const reference=registration?prop('Número de hoja',registration.number)+prop('Expediente',registration.expediente):prop('Referencia de preparación',ref);
   const footer=book?'Reglamento del Libro de Reclamaciones · Anexo I':'Reglamento General de Gestión y Procedimientos Internos · Arts. 67 a 69';
-  const html='<html><head><meta charset="utf-8"><style>@page{size:A4;margin:15mm}body{font:10pt Arial;color:#142c3b}header{border-bottom:2pt solid #142c3b;padding-bottom:7pt}h1{margin:10pt 0 3pt;font-size:21pt}h2{margin:12pt 0 4pt;border-bottom:1pt solid #cbd7de;padding-bottom:2pt;font-size:11pt;page-break-after:avoid}p,ol{margin:3pt 0;line-height:1.3}.field{margin:3pt 0;line-height:1.25;overflow-wrap:anywhere}.field b{font-size:9pt}.signature{margin-top:22mm;width:63%;border-top:1pt solid #93a8b5;padding-top:5pt;page-break-inside:avoid}.conformity{margin:9pt 0}footer{margin-top:14pt;border-top:1pt solid #cbd7de;padding-top:5pt;font-size:8pt;color:#496071}</style></head><body><header><b>ALTUM LUMEN S.A.C. · RUC 20614458918</b></header><h1>'+formTitle+'</h1><p>'+(book?'Libro de Reclamaciones Virtual':'Mesa de Partes Virtual · Oficina de Trámite Documentario y Atención al Cliente')+'</p>'+reference+prop(registration?'Fecha de ingreso':'Fecha de preparación',date+' (Lima)')+(book?prop('Domicilio del establecimiento',data.provider):'')+applicant+matter+section('Documentos adjuntos',annexList)+actions+signature+'<footer>'+footer+'</footer></body></html>';
+  const channel=book?'Libro de Reclamaciones Virtual':'Mesa de Partes Virtual';
+  const institution=data.portal?'ALTUM LUMEN S.A.C. · RUC 20614458918':'RUC 20614458918';
+  const html='<html><head><meta charset="utf-8"><style>@page{size:A4;margin:15mm}body{font:10pt Arial;color:'+brand.ink+'}header{border-top:3pt solid '+brand.accent+';border-bottom:1pt solid #cbd7de;padding:8pt 0 7pt}header small{display:block;margin-top:3pt}h1{margin:10pt 0 3pt;font-size:21pt}h2{margin:12pt 0 4pt;border-bottom:1pt solid #cbd7de;padding-bottom:2pt;font-size:11pt;page-break-after:avoid}p,ol{margin:3pt 0;line-height:1.3}.field{margin:3pt 0;line-height:1.25;overflow-wrap:anywhere}.field b{font-size:9pt}.signature{margin-top:22mm;width:63%;border-top:1pt solid #93a8b5;padding-top:5pt;page-break-inside:avoid}.conformity{margin:9pt 0}footer{margin-top:14pt;border-top:1pt solid '+brand.accent+';padding-top:5pt;font-size:8pt;color:#496071}</style></head><body><header><b>'+esc(brand.name)+'</b><small>'+institution+'</small></header><h1>'+formTitle+'</h1><p>'+channel+'</p>'+reference+prop(registration?'Fecha de ingreso':'Fecha de preparación',date+' (Lima)')+(book?prop('Domicilio del establecimiento',data.provider):'')+applicant+matter+section('Documentos adjuntos',annexList)+actions+signature+'<footer>'+footer+'</footer></body></html>';
   return Utilities.newBlob(html,'text/html','Formulario.html').getAs('application/pdf');
 }
 
 function mpvPrepareForm_(r){
   const portal=mpvPortal_(r);
-  if(portal===MPV_CENTRO||!mpvKey_(r.id)||!mpvKey_(r.password))mpvError_('La sesión de preparación no es válida.');
+  if(!mpvKey_(r.id)||!mpvKey_(r.password))mpvError_('La sesión de preparación no es válida.');
   const data=mpvFormData_(r.data||{},portal),annexes=mpvManifest_(r.annexes,'libro');
   if(data.kind==='mesa'&&annexes.length>29)mpvError_('Solo se admiten 29 anexos con el FUT.');
   mpvChallenge_(r);
