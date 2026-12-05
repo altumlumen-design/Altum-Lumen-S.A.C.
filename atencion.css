@@ -64,6 +64,11 @@ button.secondary{background:white;color:#174a6b;border-color:#9bb1c0} button:dis
 .check-option input{flex:none;width:1.15rem;height:1.15rem;margin:.19rem 0 0;accent-color:var(--accent)}
 .permissions #notification-help{margin:.45rem 0 0;font-size:.84rem}
 .form-submit #send{margin-top:.75rem}
+.form-submit .signing-step{margin-top:1rem;border:1px solid #bbccd8;background:#f7fafc;padding:1rem}
+.signing-step .form-preview-actions{align-items:center;margin:.75rem 0 1rem}
+.signing-step .form-preview-actions .button{background:#fff;color:#174a6b;border:1px solid #9bb1c0}
+.signing-step .attention-file-link{display:inline-block;margin:.2rem 0 .8rem}
+.signing-step #signed-file-status{font-size:.9rem;margin:.35rem 0;color:#123c54}
 .intake-form input[type=file]{font-weight:500}
 .password-row{display:flex;align-items:end;gap:.5rem}.password-row label{flex:1;min-width:0}
 .password-row button{min-height:48px}

@@ -77,12 +77,19 @@ ${field('expediente','Número de expediente','placeholder="EXP-2026-000001" maxl
 <div class="form-heading"><h2 id="form-title">${legalIntake?'Registrar solicitud':claimForm?'Hoja de Reclamación':'Presentación de documentos'}</h2><p>Completa los campos. Los opcionales están indicados.</p></div>
 ${person}${legalIntake?legalRequest:claimForm?claim:intake}
 <fieldset><legend>Documentos adjuntos</legend>
-${legalIntake?'<p class="support">Se genera un PDF con tu solicitud. Puedes adjuntar documentos adicionales si los tienes.</p>':page==='mesa'?'<label>Documento principal (PDF obligatorio) <small>Un archivo de hasta 20 MB.</small><input id="principal" type="file" accept=".pdf,application/pdf" required></label>':''}
+${page==='mesa'&&!legalIntake?'<label id="legacy-principal">Documento principal (PDF obligatorio) <small>Un archivo de hasta 20 MB.</small><input id="principal" type="file" accept=".pdf,application/pdf" required></label>':''}
 <label>Copias y anexos (PDF opcionales) <small>Hasta 20 MB en conjunto. Puedes agregarlos uno por uno.</small><input id="annex" type="file" accept=".pdf,application/pdf" multiple></label>
 <p id="attachment-feedback" role="status"></p>
 <ol id="files" aria-label="Documentos que se enviarán"></ol></fieldset>
 ${permissions}
-<div class="form-submit">${captcha}${message}<button id="send">${claimForm?'Registrar reclamo o queja':'Registrar expediente'}</button></div></form>
+<div class="form-submit"><div id="submission-captcha">${captcha}</div>${message}
+<fieldset id="signing-step" class="signing-step" hidden><legend>${claimForm?'Revisa y confirma la Hoja de Reclamación':'Firma el Formulario Único de Trámite'}</legend>
+<p class="support" id="signing-instructions">${claimForm?'Comprueba los datos de la hoja y confirma su contenido para enviarla.':'Descarga o imprime el FUT con tus datos. Luego carga ese mismo formulario firmado.'}</p>
+<button type="button" id="prepare-form" class="secondary">${claimForm?'Preparar y revisar la hoja':'Generar FUT'}</button>
+<div id="form-ready" hidden><div class="actions form-preview-actions"><a id="view-form" class="secondary button" target="_blank" rel="noopener">Abrir para revisar o imprimir</a><a id="download-form" class="secondary button">Descargar PDF</a><button type="button" class="secondary" id="regenerate-form">Volver a generar</button></div>
+${claimForm?'':'<label>FUT firmado en PDF <small>Hasta 20 MB.</small><input id="signed-form" type="file" accept=".pdf,application/pdf"></label><p id="signed-file-status" role="status"></p><a id="view-signed" class="attention-file-link" target="_blank" rel="noopener" hidden>Revisar el PDF cargado</a>'}
+<label class="check-option"><input type="checkbox" name="formConformity"><span>${claimForm?'Confirmo que he revisado la Hoja de Reclamación y estoy conforme con su contenido.':'Declaro que el FUT cargado corresponde a esta solicitud y contiene mi firma.'}</span></label></div></fieldset>
+<button id="send">${claimForm?'Registrar reclamo o queja':'Registrar expediente'}</button></div></form>
 <section class="panel" id="result" hidden tabindex="-1"></section>`;
 const form=document.querySelector('#form'),send=document.querySelector('#send'),result=document.querySelector('#result'),feedback=document.querySelector('#message');
 const refreshButton=document.querySelector('#refresh');
@@ -100,8 +107,61 @@ if(legalEmbedded&&window.parent!==window){
 }
 let challenge,annexes=[],operation;
 let busy=false,challengePending=false;
+let signingEnabled=false,configPending=page!=='consulta',preparedForm,signedUrl='';
+const signingStep=document.querySelector('#signing-step'),prepareButton=document.querySelector('#prepare-form');
+const signedForm=document.querySelector('#signed-form'),viewSigned=document.querySelector('#view-signed');
 const formControls=()=>[...form.querySelectorAll('input, select, textarea, button')].filter(control=>control!==send&&control!==refreshButton);
 function status(text,error=false){feedback.textContent=text;feedback.classList.toggle('error',error);}
+function updateSubmission(){
+  const ready=preparedForm&&form.elements.formConformity.checked&&(claimForm||signedForm.files[0]);
+  send.disabled=configPending||busy||(!operation?.commitPending&&(signingEnabled?!ready:!challenge));
+  if(prepareButton)prepareButton.disabled=configPending||busy||!challenge||Boolean(preparedForm);
+}
+
+function clearPreparedForm(){
+  if(!preparedForm)return;
+  URL.revokeObjectURL(preparedForm.url);
+  if(signedUrl){URL.revokeObjectURL(signedUrl);signedUrl='';}
+  preparedForm=undefined;
+  operation=null;
+  if(signedForm){signedForm.value='';document.querySelector('#signed-file-status').textContent='';viewSigned.hidden=true;viewSigned.removeAttribute('href');}
+  form.elements.formConformity.checked=false;
+  document.querySelector('#form-ready').hidden=true;
+  document.querySelector('#submission-captcha').hidden=false;
+  form.elements.answer.disabled=false;
+  status('Vuelve a generar el formulario con los datos actuales.');
+  if(!busy)refresh().catch(error=>status(error.message,true));
+}
+
+async function prepareForm(){
+  if(busy||!signingEnabled||!challenge||!form.reportValidity())return;
+  const fields=Object.fromEntries(new FormData(form));
+  const auth={id:randomKey(),password:randomKey()};
+  const data=submissionData(fields,fields.emailNotifications==='si'?'Correo electrónico':'Domicilio consignado');
+  const manifest=annexes.map(file=>({name:file.name,size:file.size}));
+  busy=true;updateSubmission();refreshButton.disabled=true;
+  const enabled=formControls().filter(control=>!control.disabled);
+  enabled.forEach(control=>{control.disabled=true;});
+  try{
+    status('Generando el PDF…');
+    const documentData=await rpc('prepareForm',{...auth,challenge,answer:fields.answer,data,annexes:manifest});
+    const bytes=Uint8Array.from(atob(documentData.base64),char=>char.charCodeAt(0));
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    preparedForm={...auth,ticket:documentData.ticket,url,data,name:documentData.name};
+    document.querySelector('#view-form').href=url;
+    const link=document.querySelector('#download-form');link.href=url;link.download=documentData.name;
+    document.querySelector('#form-ready').hidden=false;
+    document.querySelector('#submission-captcha').hidden=true;
+    status(claimForm?'Hoja preparada. Revisa el PDF y confirma su contenido.':'FUT preparado. Abre o descarga el PDF para firmarlo.');
+  }catch(error){
+    await refresh().catch(()=>{});
+    status(error.message||'No se pudo preparar el formulario.',true);
+  }finally{
+    enabled.forEach(control=>{control.disabled=false;});
+    form.elements.answer.disabled=Boolean(preparedForm);
+    refreshButton.disabled=false;busy=false;updateSubmission();
+  }
+}
 async function rpc(action,payload={}){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),120000);
   try{
@@ -130,7 +190,7 @@ async function refresh(){
   }finally{
     challengePending=false;
     refreshButton.disabled=busy;
-    send.disabled=busy||!challenge;
+    updateSubmission();
   }
 }
 function randomKey(){return [...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();}
@@ -160,7 +220,7 @@ function filesList(){
   annexes.forEach((file,i)=>{
     const li=element('li','Anexo '+(i+1)+' · '+file.name),button=element('button','Quitar');
     button.type='button';button.className='secondary';button.setAttribute('aria-label','Quitar '+file.name);
-    button.addEventListener('click',()=>{annexes.splice(i,1);filesList();});
+    button.addEventListener('click',()=>{annexes.splice(i,1);filesList();clearPreparedForm();updateSubmission();});
     li.append(button);list.append(li);
   });
 }
@@ -214,6 +274,26 @@ if(page!=='consulta'){
     if(error)return;
     annexes=next;
     filesList();
+    clearPreparedForm();updateSubmission();
+  });
+  prepareButton.addEventListener('click',prepareForm);
+  document.querySelector('#regenerate-form').addEventListener('click',()=>{clearPreparedForm();updateSubmission();});
+  form.addEventListener('input',e=>{
+    if(!signingEnabled)return;
+    const input=e.target;
+    if(input.matches('input:not([type=file]), select, textarea')&&!['formConformity','answer'].includes(input.name))clearPreparedForm();
+    updateSubmission();
+  });
+  signedForm?.addEventListener('change',()=>{
+    if(signedUrl){URL.revokeObjectURL(signedUrl);signedUrl='';}
+    const file=signedForm.files[0],error=file?attachmentError([file],1):'';
+    if(error)signedForm.value='';
+    if(file&&!error){signedUrl=URL.createObjectURL(file);viewSigned.href=signedUrl;}
+    viewSigned.hidden=!signedUrl;
+    if(!signedUrl)viewSigned.removeAttribute('href');
+    document.querySelector('#signed-file-status').textContent=error||(file?'PDF cargado · '+file.name:'');
+    form.elements.formConformity.checked=false;
+    updateSubmission();
   });
 }else{
   const toggle=document.querySelector('#toggle-password');
@@ -305,6 +385,7 @@ function receipt(data,password,files){
   const formatted=password.match(/.{4}/g).join('-'),details=element('dl','');
   for(const [label,value] of [['Expediente',data.expediente],['Fecha de ingreso',data.date],['Contraseña de consulta',formatted]])details.append(element('dt',label),element('dd',value));
   if(data.simpleNumber)details.append(element('dt','Número interno'),element('dd',data.simpleNumber));
+  if(data.complaintNumber)details.append(element('dt','Número de hoja'),element('dd',data.complaintNumber));
   details.append(element('dt','Medio indicado'),element('dd',operation.communications));
   const download=element('a','Descargar acuse en PDF');
   download.className='button';download.download='Acuse-'+data.expediente+'.pdf';
@@ -313,10 +394,11 @@ function receipt(data,password,files){
   const track=element('a','Consultar expediente');track.href=url;track.target='_blank';track.rel='noopener';
   const actions=element('div','');actions.className='actions';actions.append(download,track);
   result.replaceChildren(element('h2','Expediente ingresado'),details,actions);
-  if(page==='mesa'){
-    if(data.fichaAvailable){
+  if(data.complaintAvailable)result.append(element('p',data.copySent?'Enviamos también una copia de la hoja al correo indicado.':'Tu hoja está disponible para descargar. Por el momento no se pudo enviar la copia por correo.'));
+  if(page==='mesa'||data.complaintAvailable){
+    if(data.fichaAvailable||data.complaintAvailable){
       const auth={id:operation.id,password};
-      const ficha=element('button','Descargar ficha de ingreso');
+      const ficha=element('button',data.complaintAvailable?'Descargar Hoja de Reclamación':'Descargar ficha de ingreso');
       ficha.type='button';
       const feedback=element('p','');
       feedback.setAttribute('role','status');
@@ -324,9 +406,9 @@ function receipt(data,password,files){
       ficha.onclick=async()=>{
         ficha.disabled=true;
         feedback.hidden=false;
-        feedback.textContent='Preparando la ficha…';
+        feedback.textContent='Preparando la descarga…';
         try{
-          const copy=await rpc('fichaCopy',auth);
+          const copy=await rpc(data.complaintAvailable?'complaintCopy':'fichaCopy',auth);
           const bytes=Uint8Array.from(atob(copy.base64),char=>char.charCodeAt(0));
           saveReceiptFile(new Blob([bytes],{type:'application/pdf'}),copy.name);
           feedback.hidden=true;
@@ -344,16 +426,18 @@ function receipt(data,password,files){
         link.href=URL.createObjectURL(file);
         link.download=file.name;
         window.addEventListener('pagehide',event=>{if(!event.persisted)URL.revokeObjectURL(link.href);});
-        item.append(link,document.createTextNode(index===0?' · Documento principal':' · Anexo'));
+        item.append(link,document.createTextNode(page==='mesa'&&index===0?' · Documento principal':' · Anexo'));
         list.append(item);
       });
       result.append(element('h3','Archivos presentados'),list);
     }
   }
   form.reset();annexes=[];operation=null;form.hidden=true;
+  if(preparedForm){URL.revokeObjectURL(preparedForm.url);preparedForm=undefined;}
+  if(signedUrl){URL.revokeObjectURL(signedUrl);signedUrl='';}
 }
 function submissionData(fields,communications){
-  const {confirmEmail,privacyConsent,emailNotifications,productType,product,amount,representative,request,detail,legalType,deadline,...data}=fields;
+  const {confirmEmail,privacyConsent,emailNotifications,productType,product,amount,representative,request,detail,legalType,deadline,formConformity,answer,...data}=fields;
   // El canal público del SGD conserva el pedido y las autorizaciones en el detalle del expediente.
   const parts=[];
   if(legalIntake){
@@ -364,6 +448,11 @@ function submissionData(fields,communications){
     data.subject=legalType+' · '+fields.subject.trim();
     parts.push('Origen: Portal del Estudio Jurídico ALTUM Abogados y Asociados.');
     if(deadline)parts.push('Próximo plazo indicado: '+deadline.split('-').reverse().join('/')+'.');
+  }
+  if(signingEnabled){
+    const description=[...parts,detail.trim()].join('\n\n');
+    return {...data,detail:description,kind:page,channel:claimForm?'oficial':'',privacyConsent,emailNotifications,
+      ...(claimForm?{productType,product:product||'',amount,representative,request}:{} )};
   }
   if(claimForm){
     parts.push('Bien o servicio: '+[productType,product?.trim()].filter(Boolean).join(' · '));
@@ -379,7 +468,7 @@ function submissionData(fields,communications){
 }
 async function submit(e){
   e.preventDefault();
-  if(busy||challengePending||(!challenge&&!operation?.commitPending))return;
+  if(busy||challengePending||configPending||(!operation?.commitPending&&(signingEnabled?(!preparedForm||!form.elements.formConformity.checked||(!claimForm&&!signedForm.files[0])):!challenge)))return;
   const fields=Object.fromEntries(new FormData(form)),proof={challenge,answer:fields.answer};
   delete fields.answer;
   busy=true;send.disabled=true;refreshButton.disabled=true;result.hidden=true;
@@ -395,19 +484,27 @@ async function submit(e){
       presentTrack(await rpc('track',{...proof,...fields}));
       form.elements.password.value='';
     }else{
-      const main=legalIntake?legalRequestPdf(fields):document.querySelector('#principal')?.files[0];
+      const selected=signingEnabled&&!claimForm?signedForm.files[0]:null;
+      if(selected){
+        const bytes=await crypto.subtle.digest('SHA-256',await selected.arrayBuffer());
+        const fingerprint=[...new Uint8Array(bytes)].map(value=>value.toString(16).padStart(2,'0')).join('');
+        if(fingerprint.toLowerCase()===preparedForm.ticket.sourceHash.toLowerCase())throw Error('Este es el PDF original. Firma el FUT y carga el archivo firmado.');
+      }
+      const main=signingEnabled?(selected?new File([selected],preparedForm.name.replace(/\.pdf$/,'-firmado.pdf'),{type:'application/pdf',lastModified:selected.lastModified}):null):
+        legalIntake?legalRequestPdf(fields):document.querySelector('#principal')?.files[0];
       const files=main?[main,...annexes]:[...annexes];
       if(files.length>30||files.some(f=>f.size<8||f.size>limit||f.name.length>180||!/\.pdf$/i.test(f.name)))throw Error('Revisa que los adjuntos sean archivos PDF de hasta 20 MB.');
       if(annexes.reduce((sum,f)=>sum+f.size,0)>limit)throw Error('Los anexos juntos pueden pesar hasta 20 MB.');
       const manifest=files.map(f=>({name:f.name,size:f.size})),snapshot=JSON.stringify([fields,manifest,files.map(f=>f.lastModified)]);
       if(!operation||operation.snapshot!==snapshot){
         const communications=fields.emailNotifications==='si'?'Correo electrónico':'Domicilio consignado';
-        operation={snapshot,id:randomKey(),password:randomKey(),communications};
+        if(signingEnabled&&operation)throw Error('La carga anterior usó otro archivo. Pulsa «Volver a generar» para preparar un nuevo formulario.');
+        operation={snapshot,id:preparedForm?.id||randomKey(),password:preparedForm?.password||randomKey(),communications};
       }
       const {id,password}=operation,auth={id,password};
       status('Preparando ingreso…');
-      const data=submissionData(fields,operation.communications);
-      const start=await rpc('begin',{...proof,...auth,data,files:manifest});
+      const data=preparedForm?.data||submissionData(fields,operation.communications);
+      const start=await rpc('begin',{...proof,...auth,data,files:manifest,...(signingEnabled?{ticket:preparedForm.ticket,conformity:fields.formConformity==='on'}:{})});
       if(start.state!=='REGISTRADO'){
         for(const [index,file] of files.entries()){
           if(start.files.includes(String(index)))continue;
@@ -428,20 +525,35 @@ async function submit(e){
       status('No se pudo confirmar el registro. Pulsa «Confirmar registro» para recuperar el mismo expediente.',true);
     }else{
       enabled.forEach(control=>{control.disabled=false;});
-      if(!form.hidden)await refresh().catch(error=>{if(!feedback.textContent)status(error.message,true);});
+      if(!form.hidden&&!preparedForm)await refresh().catch(error=>{if(!feedback.textContent)status(error.message,true);});
+      if(preparedForm)form.elements.answer.disabled=true;
     }
     busy=false;
     refreshButton.disabled=Boolean(operation?.commitPending);
-    send.disabled=!challenge&&!operation?.commitPending;
+    updateSubmission();
   }
 }
 form.addEventListener('submit',submit);
-refreshButton.addEventListener('click',()=>{if(!busy&&!operation?.commitPending)refresh().catch(error=>status(error.message,true));});
+refreshButton.addEventListener('click',()=>{if(!busy&&!operation?.commitPending){if(configPending)start();else refresh().catch(error=>status(error.message,true));}});
 async function start(){
   send.disabled=true;
   try{
+    if(page!=='consulta'){
+      const settings=await rpc('config');
+      signingEnabled=settings.formSigning===true;
+      configPending=false;
+      signingStep.hidden=!signingEnabled;
+      const legacyUpload=document.querySelector('#principal');
+      if(legacyUpload&&signingEnabled){legacyUpload.disabled=true;legacyUpload.required=false;document.querySelector('#legacy-principal').hidden=true;}
+      if(claimForm&&settings.provider)document.querySelector('#provider').append(document.createTextNode(' · '+settings.provider));
+    }
     await refresh();
   }catch(error){status(error.message,true);}
-  finally{send.disabled=!challenge;}
+  finally{updateSubmission();}
 }
+window.addEventListener('pagehide',event=>{
+  if(event.persisted)return;
+  if(preparedForm)URL.revokeObjectURL(preparedForm.url);
+  if(signedUrl)URL.revokeObjectURL(signedUrl);
+});
 start();
