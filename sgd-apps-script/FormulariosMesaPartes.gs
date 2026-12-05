@@ -76,26 +76,3 @@ function mpvNextComplaintNumber_(year){
   },0);
   return prefix+String(last+1).padStart(9,'0')+suffix;
 }
-
-function mpvCommitWithReceipt_(r){
-  const receipt=mpvCommit_(r);
-  if(!receipt.complaintAvailable)return receipt;
-  try{
-    receipt.copySent=fdLocked_(()=>{
-      const row=mpvRow_(r);
-      if(row.complaintMailed)return true;
-      const folder=DriveApp.getFolderById(row.folder),name='Hoja-de-Reclamacion-'+row.simpleNumber+'.pdf';
-      const file=findFileByName230_(folder,name);
-      if(!file)return false;
-      const data=JSON.parse(folder.getFilesByName('Ficha.json').next().getBlob().getDataAsString());
-      if(MailApp.getRemainingDailyQuota()<1)return false;
-      MailApp.sendEmail({to:data.email,subject:'Copia de la Hoja de Reclamación '+row.simpleNumber,
-        body:'Adjuntamos la copia del registro '+row.simpleNumber+', recibido el '+receipt.date+' (Lima).\n\nALTUM LUMEN S.A.C.',
-        attachments:[file.getBlob().setName(name)],name:'Mesa de Partes · Altum Lumen'});
-      updateRowById_(MPV_TABLE,'id',r.id,{complaintMailed:now_().iso});
-      SpreadsheetApp.flush();
-      return true;
-    });
-  }catch(error){receipt.copySent=false;}
-  return receipt;
-}

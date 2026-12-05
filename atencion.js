@@ -394,7 +394,6 @@ function receipt(data,password,files){
   const track=element('a','Consultar expediente');track.href=url;track.target='_blank';track.rel='noopener';
   const actions=element('div','');actions.className='actions';actions.append(download,track);
   result.replaceChildren(element('h2','Expediente ingresado'),details,actions);
-  if(data.complaintAvailable)result.append(element('p',data.copySent?'Enviamos también una copia de la hoja al correo indicado.':'Tu hoja está disponible para descargar. Por el momento no se pudo enviar la copia por correo.'));
   if(page==='mesa'||data.complaintAvailable){
     if(data.fichaAvailable||data.complaintAvailable){
       const auth={id:operation.id,password};
