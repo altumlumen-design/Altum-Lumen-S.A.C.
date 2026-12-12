@@ -1,0 +1,43 @@
+.activation-field{margin-top:.6rem}
+#activation-message,#document-message{padding:0 21px 12px}
+#activation-message:empty,#document-message:empty{display:none}
+#document-dialog{width:min(96vw,850px);max-width:none}
+#document-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#document-view{background:#e4edf2;padding:14px;overflow:auto;min-height:0}
+#document-actions a{text-decoration:none}
+.sigtac-paper{width:210mm;min-height:297mm;position:relative;overflow:hidden;background:white;color:#080808;margin:0 auto;font:11pt Arial,sans-serif;display:flex;flex-direction:column;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.paper-head{position:absolute;left:30mm;top:6mm;width:41mm;text-align:center;z-index:1}
+.paper-head strong{display:block;margin:-10mm 0 0;font:700 7pt Arial,sans-serif}
+.paper-logo{width:41mm;height:41mm;object-fit:contain}
+.paper-stripe{position:absolute;right:0;top:0;width:37mm;height:62mm}
+.paper-corner{position:absolute;width:41mm;height:35mm;bottom:0;left:0;background:#ad1230;clip-path:polygon(0 0,0 100%,100% 100%)}
+.paper-body{margin:52mm 25mm 0 32mm;flex:1}
+.paper-date,.paper-paragraph{font-size:11pt;line-height:1.25}
+.paper-body h1{font:700 14pt Arial,sans-serif;letter-spacing:0;margin:2.4mm 0 4.5mm}
+.paper-data{display:grid;grid-template-columns:34mm 1fr;row-gap:2.4mm;margin:0 0 4mm;padding:0 0 4mm;border-bottom:1px solid #111}
+.paper-data dt{display:flex;justify-content:space-between;gap:4px;padding-right:4mm}
+.paper-data dt::after{content:':'}
+.paper-data dd{margin:0;line-height:1.25;overflow-wrap:anywhere}
+.paper-paragraph{margin:0 0 3.5mm;text-align:justify}
+.paper-signature{padding-top:22mm;text-align:center;font:700 9pt/1.35 Arial,sans-serif}
+.paper-footer{margin:10mm 25mm 10mm 32mm;position:relative;z-index:1}
+.paper-verify{max-width:130mm;display:flex;align-items:center;gap:2.8mm;margin:0 auto;font:7pt/1.25 Arial,sans-serif}
+.paper-verify svg{width:18mm;height:18mm;flex:0 0 18mm;background:#fff;shape-rendering:crispEdges}
+.paper-verify a{color:#164c88;text-decoration:underline}
+.paper-code{font-weight:700;overflow-wrap:anywhere}
+.paper-page,.paper-draft{text-align:center;font:8pt Arial,sans-serif}
+.paper-rule{width:38mm;height:1px;background:#7fabc7;margin:6mm auto 2mm}
+@media(max-width:780px){.sigtac-paper{zoom:.82}}
+@media(max-width:650px){.sigtac-paper{zoom:.68}}
+@media(max-width:545px){.sigtac-paper{zoom:.55}}
+@media(max-width:440px){.sigtac-paper{zoom:.45}}
+@media(max-width:365px){.sigtac-paper{zoom:.38}}
+@media print{
+  @page{size:A4;margin:0}
+  body:has(#document-dialog[open])>*:not(#document-dialog){display:none!important}
+  #document-dialog[open]{display:block!important;position:static!important;margin:0!important;max-width:none!important;max-height:none!important;width:210mm!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important}
+  #document-dialog::backdrop{display:none}
+  #document-dialog .dialog-head,#document-actions,#document-message{display:none!important}
+  #document-view{padding:0!important;background:white!important;overflow:visible!important}
+  .sigtac-paper{height:297mm;min-height:297mm;margin:0!important;zoom:1!important}
+}

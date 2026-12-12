@@ -53,22 +53,24 @@
 <script>
 (() => {
   const ENDPOINT='https://script.google.com/macros/s/AKfycbxmkUxD9CrJQ4WkEPQnCFfu9x32HiJZOAZMKSkEcs9S9lFB3xSdRE8AzSJhbGC3mhVl/exec';
+  const SIGTAC_ENDPOINT='https://script.google.com/macros/s/AKfycbxKZ-Z1vrYL1RJN1RfqVJ3MAwbceyoi8XQlJapQY3qHdKiNxYgS2X2frkJRnUOlVmNi/exec';
   const input=document.getElementById('codigo'),form=document.getElementById('verifyForm'),result=document.getElementById('result'),button=form.querySelector('button');
   function normalizeCode(value){
     const raw=String(value||'').toUpperCase().replace(/[‐‑‒–—―−]/g,'-').replace(/[\s\u00A0\u200B-\u200D\uFEFF]+/g,'');
-    const compact=raw.replace(/-/g,''),m=compact.match(/^AL(\d{4})([A-F0-9]{32})$/);
-    return m?'AL-'+m[1]+'-'+m[2]:raw;
+    const compact=raw.replace(/-/g,''),m=compact.match(/^AL(RH)?(\d{4})([A-F0-9]{32})$/);
+    return m?'AL-'+(m[1]?'RH-':'')+m[2]+'-'+m[3]:raw;
   }
   const params=new URLSearchParams(location.search);input.value=normalizeCode(params.get('codigo')||params.get('id')||'').slice(0,100);
   function line(label,value){const p=document.createElement('p'),b=document.createElement('b'),s=document.createElement('span');b.textContent=label;s.textContent=value||'—';p.append(b,s);result.append(p);}
   function message(text){result.replaceChildren();result.classList.add('show');line(text,'');}
   function verificationUrl(code,format){
-    const url=new URL(ENDPOINT);
+    const url=new URL(code.startsWith('AL-RH-')?SIGTAC_ENDPOINT:ENDPOINT);
     url.search=new URLSearchParams({action:'verificar',codigo:code,format}).toString();
     return url;
   }
   function showUnavailable(code){
     result.replaceChildren();
+    if(code.startsWith('AL-RH-')){line('Consulta temporalmente no disponible','Vuelve a intentar la verificación.');return;}
     line('Consulta no disponible en el portal','Puedes abrir el verificador directamente en el SGD.');
     const link=document.createElement('a');
     link.className='link';
@@ -82,7 +84,7 @@
     if(button.disabled)return;
     const code=normalizeCode(input.value);
     input.value=code;
-    if(!/^AL-\d{4}-[A-F0-9]{32}$/.test(code)){message('Revise el código completo.');input.focus();return;}
+    if(!/^AL-(?:RH-)?\d{4}-[A-F0-9]{32}$/.test(code)){message('Revise el código completo.');input.focus();return;}
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),20000);
     button.disabled=true;
@@ -97,6 +99,11 @@
       result.replaceChildren();
       if(!data.found){line('Código no encontrado','Revise el código e intente nuevamente.');return;}
       if(normalizeCode(data.code)!==code||data.state!=='EMITIDO'){line('Registro no disponible','Revise el código e intente nuevamente.');return;}
+      if(code.startsWith('AL-RH-')){
+        line('Documento emitido',data.number);
+        [['Código','code'],['Dependencia','office'],['Fecha de emisión','issuedAt']].forEach(([label,key])=>line(label,String(data[key]||'')));
+        return;
+      }
       line('Documento emitido',data.number);
       [['Código','code'],['Emitido por','issuer'],['Cargo al firmar','cargo'],['Fecha y hora de emisión · Lima','issuedAt'],['Dependencia','office'],['Asunto','subject'],['Expediente','expediente']].forEach(([label,key])=>line(label,String(data[key]||'')));
     }catch(error){
@@ -106,6 +113,7 @@
       button.disabled=false;
     }
   });
+  if(input.value.startsWith('AL-RH-'))form.requestSubmit();
 })();
 </script>
 </body>

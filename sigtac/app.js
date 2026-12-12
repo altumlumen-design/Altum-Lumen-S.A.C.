@@ -1,4 +1,6 @@
-import { ENDPOINT } from './config.js';
+import { ENDPOINT } from './config.js?v=2';
+import { loginProof, canonicalLogin } from './credencial.js?v=2';
+import { renderDocument, verificationLink } from './documento.js?v=2';
 
 const $ = id => document.getElementById(id);
 const state = { token: '', user: null, data: {}, page: 'inicio', filter: '', detail: '', operation: null };
@@ -29,10 +31,11 @@ const modules = {
   actuaciones: { title: 'Movimientos', single: 'actuación', icon: 'folder', intro: 'Da seguimiento a incorporaciones, renovaciones, ceses y entregas.' },
   formacion: { title: 'Trayectoria y formación', single: 'evidencia', icon: 'learning', intro: 'Registra formación, aportes y evaluaciones con su respaldo.' },
   constancias: { title: 'Solicitudes de constancia', single: 'solicitud', icon: 'award', intro: 'Registra el periodo solicitado y la referencia de cierre.' },
+  documentos: { title: 'Constancias y certificados', icon: 'file', intro: 'Prepara y consulta documentos sustentados en el historial de cada legajo.' },
   usuarios: { title: 'Usuarios', single: 'usuario', icon: 'shield', intro: 'Crea cuentas individuales y administra sus perfiles y vigencia.' }
 };
 const routes = {
-  RH: ['inicio', 'personas', 'cargos', 'vinculos', 'responsabilidades', 'actuaciones', 'formacion', 'constancias'],
+  RH: ['inicio', 'personas', 'cargos', 'vinculos', 'responsabilidades', 'actuaciones', 'formacion', 'constancias', 'documentos'],
   ADMINISTRACION: ['inicio', 'personas', 'cargos', 'responsabilidades', 'actuaciones'],
   ACCESOS: ['inicio', 'usuarios']
 };
@@ -98,6 +101,8 @@ function returnToLogin(message = '') {
   state.filter = '';
   sessionStorage.removeItem('sigtac-session');
   if ($('editor').open) $('editor').close();
+  if ($('activation').open) $('activation').close();
+  if ($('document-dialog').open) $('document-dialog').close();
   $('shell').hidden = true;
   $('content').replaceChildren();
   $('login').hidden = false;
@@ -192,7 +197,7 @@ function detailPage(id) {
   if (data.nota) identity.push(['Observación', data.nota]);
   const details = `<dl class="tab-detail">${identity.map(([name, value]) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>`;
   const actions = `<button class="quiet" type="button" data-page="personas">${icon('left')} Volver</button>${roleCanEdit() ? ` <button class="primary" type="button" data-edit="${data.id}">Editar persona</button>` : ''}`;
-  const related = Object.keys(state.data).filter(kind => modules[kind] && !['personas', 'cargos'].includes(kind)).map(kind => {
+  const related = Object.keys(state.data).filter(kind => modules[kind] && !['personas', 'cargos', 'documentos'].includes(kind)).map(kind => {
     const items = records(kind).filter(row => row.personaId === id);
     if (!items.length) return '';
     return panel(modules[kind].title, modules[kind].icon, table(['Registro', 'Inicio', 'Fin', 'Estado'], items.map(item => [escapeHtml(item.cargoId ? nameOf('cargos', item.cargoId) : item.nombre || item.tipo), dateLabel(item.inicio), dateLabel(item.fin), badge(item.estado)])));
@@ -204,8 +209,8 @@ function render() {
   renderNavigation();
   $('login').hidden = true;
   $('shell').hidden = false;
-  $('content').innerHTML = state.page === 'inicio' ? dashboard() : state.detail ? detailPage(state.detail) : listPage(state.page);
-  if (state.page !== 'inicio' && !state.detail) {
+  $('content').innerHTML = state.page === 'inicio' ? dashboard() : state.page === 'documentos' ? documentsPage() : state.detail ? detailPage(state.detail) : listPage(state.page);
+  if (!['inicio', 'documentos'].includes(state.page) && !state.detail) {
     $('list-search').value = state.filter;
     renderRows(state.page);
   }
@@ -302,7 +307,57 @@ function delegate(event) {
   if (page) navigate(page);
   if (detail) { state.detail = detail; render(); $('content').focus(); }
   if (edit || create) editRecord(edit);
+  if (button.dataset.documentDraft) openIssuedDocument('', button.dataset.documentDraft);
+  if (button.dataset.documentId) openIssuedDocument(button.dataset.documentId, '');
 }
+
+let documentDraft;
+
+function documentsPage() {
+  const assignments = records('responsabilidades').filter(row => row.referencia && row.estado !== states[0]);
+  const items = records('documentos');
+  const lists = assignments.length ? table(['Persona', 'Cargo', 'Periodo', 'Preparar'], assignments.map(row => [escapeHtml(personName(row)), escapeHtml(nameOf('cargos', row.cargoId)), `${dateLabel(row.inicio)} · ${dateLabel(row.fin)}`, `<button type="button" class="quiet" data-document-draft="${row.id}">${row.estado === 'Concluido' ? 'Certificado' : 'Constancia'}</button>`])) : empty('Agrega una asignación sustentada para preparar un documento.');
+  const issued = items.length ? table(['Documento', 'Titular', 'Fecha', ''], items.slice().reverse().map(row => [escapeHtml(row.number), escapeHtml(row.persona), dateLabel(row.date), `<button type="button" class="quiet" data-document-id="${row.id}">Ver documento</button>`])) : empty('Aún no se han registrado emisiones.');
+  return header(modules.documentos.title, modules.documentos.intro) + panel('Preparar documento', 'file', lists) + panel('Emitidos', 'award', issued);
+}
+
+function openIssuedDocument(id, assignmentId) {
+  const record = id ? records('documentos').find(row => row.id === id) : null;
+  const assignment = assignmentId ? records('responsabilidades').find(row => row.id === assignmentId) : null;
+  if (!record && !assignment) return;
+  const kind = assignment?.estado === 'Concluido' ? 'CERTIFICADO' : 'CONSTANCIA';
+  const preview = record || {
+    kind, date: new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Lima' }),
+    persona: personName(assignment), cargo: nameOf('cargos', assignment.cargoId),
+    unidad: records('cargos').find(row => row.id === assignment.cargoId)?.unidad,
+    inicio: assignment.inicio, fin: kind === 'CERTIFICADO' ? assignment.fin : '', referencia: assignment.referencia
+  };
+  documentDraft = assignment && { assignmentId, kind, requestId: crypto.randomUUID() };
+  $('document-message').textContent = '';
+  $('document-dialog-title').textContent = record ? 'Documento emitido' : 'Revisar antes de emitir';
+  $('document-view').replaceChildren(renderDocument(preview));
+  $('document-actions').innerHTML = record
+    ? `<a class="quiet" href="${escapeHtml(verificationLink(record.code))}" target="_blank" rel="noopener noreferrer">Verificar</a><button type="button" class="primary" id="print-document">Imprimir o guardar PDF</button>`
+    : '<button type="button" class="primary" id="issue-document">Emitir documento</button>';
+  if (!$('document-dialog').open) $('document-dialog').showModal();
+  $('document-view').scrollTop = 0;
+  $('close-document').focus({ preventScroll: true });
+}
+
+$('close-document').addEventListener('click', () => $('document-dialog').close());
+$('document-actions').addEventListener('click', async event => {
+  if (event.target.id === 'print-document') window.print();
+  if (event.target.id !== 'issue-document' || !documentDraft) return;
+  event.target.disabled = true;
+  try {
+    const record = await request('issueDocument', documentDraft);
+    const list = records('documentos');
+    state.data.documentos = list.filter(row => row.id !== record.id).concat(record);
+    render();
+    openIssuedDocument(record.id, '');
+  } catch (error) { $('document-message').textContent = error.message; }
+  finally { event.target.disabled = false; }
+});
 
 $('toggle-nav').innerHTML = icon('menu');
 $('close-editor').innerHTML = icon('close');
@@ -337,18 +392,43 @@ $('editor-fields').addEventListener('click', async event => {
 $('login-form').addEventListener('submit', async event => {
   event.preventDefault();
   const button = event.currentTarget.querySelector('button');
-  const { email, key } = Object.fromEntries(new FormData(event.currentTarget));
+  const { email, key, activation } = Object.fromEntries(new FormData(event.currentTarget));
   button.disabled = true;
   $('login-message').textContent = '';
   try {
-    const result = await request('login', { email, key });
+    const account = canonicalLogin(email);
+    const result = await request('login', { email: account, key: await loginProof(account, key, activation.trim()) });
     state.token = result.token;
+    if (result.user.temporal) {
+      state.activationAccount = account;
+      $('login-form').reset();
+      $('activation-form').reset();
+      $('activation-message').textContent = '';
+      $('activation').showModal();
+      return;
+    }
     await loadWorkspace();
     sessionStorage.setItem('sigtac-session', state.token);
     $('login-form').reset();
     render();
     $('content').focus();
   } catch (error) { $('login-message').textContent = error.message; }
+  finally { button.disabled = false; }
+});
+$('cancel-activation').addEventListener('click', () => returnToLogin());
+$('activation').addEventListener('cancel', event => { event.preventDefault(); returnToLogin(); });
+$('activation-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const { key, repeat } = Object.fromEntries(new FormData(event.currentTarget));
+  const button = event.submitter;
+  if (key !== repeat || key.length < 14) { $('activation-message').textContent = 'Verifica que ambas claves coincidan y tengan al menos 14 caracteres.'; return; }
+  button.disabled = true;
+  try {
+    const proof = await loginProof(state.activationAccount, key);
+    await request('changeOwnKey', { key: proof });
+    state.activationAccount = '';
+    returnToLogin('Cuenta activada. Ingresa con tu nueva clave personal.');
+  } catch (error) { $('activation-message').textContent = error.message; }
   finally { button.disabled = false; }
 });
 $('logout').addEventListener('click', () => {

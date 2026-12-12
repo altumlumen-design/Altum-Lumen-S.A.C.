@@ -7,8 +7,10 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>SIGTAC | Altum Lumen</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <link rel="stylesheet" href="./documento.css?v=2">
+  <script src="./qrcode.js?v=2" defer></script>
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <section class="login" id="login">
@@ -25,8 +27,9 @@
         <p class="system">SIGTAC</p>
         <h2>Iniciar sesión</h2>
         <p class="muted">Ingresa con tu cuenta de SIGTAC.</p>
-        <label>Correo autorizado<input name="email" type="email" autocomplete="username" required></label>
-        <label>Clave de acceso<input name="key" type="password" autocomplete="current-password" maxlength="48" required></label>
+        <label>Usuario o correo autorizado<input name="email" type="text" autocomplete="username" required></label>
+        <label>Clave de acceso<input name="key" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <details><summary>Primera vez con código de activación</summary><label class="activation-field">Código de activación<input name="activation" type="password" autocomplete="off" maxlength="48"></label></details>
         <p class="message" id="login-message" role="status"></p>
         <button class="primary" type="submit">Ingresar</button>
       </form>
@@ -54,6 +57,20 @@
       <p class="message" id="editor-message" role="status"></p>
       <div class="dialog-actions"><button id="cancel-editor" class="quiet" type="button">Cancelar</button><button class="primary" type="submit">Guardar</button></div>
     </form>
+  </dialog>
+  <dialog id="activation" aria-labelledby="activation-title">
+    <form id="activation-form">
+      <div class="dialog-head"><h2 id="activation-title">Definir mi clave personal</h2></div>
+      <div class="form-grid"><label class="field wide">Nueva clave personal<input name="key" type="password" required minlength="14" maxlength="128" autocomplete="new-password"></label><label class="field wide">Repite la clave<input name="repeat" type="password" required minlength="14" maxlength="128" autocomplete="new-password"></label></div>
+      <p id="activation-message" class="message" role="status"></p>
+      <div class="dialog-actions"><button type="button" class="quiet" id="cancel-activation">Cancelar</button><button type="submit" class="primary">Activar cuenta</button></div>
+    </form>
+  </dialog>
+  <dialog id="document-dialog" aria-labelledby="document-dialog-title">
+    <div class="dialog-head"><h2 id="document-dialog-title">Vista previa</h2><button type="button" id="close-document" class="quiet">Cerrar</button></div>
+    <div id="document-view"></div>
+    <div class="dialog-actions" id="document-actions"></div>
+    <p id="document-message" class="message" role="status"></p>
   </dialog>
   <div class="toast" id="toast" role="status" hidden></div>
 </body>
