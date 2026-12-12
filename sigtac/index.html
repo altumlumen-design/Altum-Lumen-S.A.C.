@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>SIGTAC | Altum Lumen</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <section class="login" id="login">
+    <div class="login-brand">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">AL</span><span>ALTUM LUMEN</span></div>
+      <div class="login-title">
+        <h1>Gestión del Talento Corporativo</h1>
+        <p>Personas, organización y trayectoria institucional.</p>
+      </div>
+      <span class="legal">ALTUM LUMEN S.A.C.</span>
+    </div>
+    <div class="login-content">
+      <form class="sign-in" id="login-form">
+        <p class="system">SIGTAC</p>
+        <h2>Iniciar sesión</h2>
+        <p class="muted">Ingresa con tu cuenta de SIGTAC.</p>
+        <label>Correo autorizado<input name="email" type="email" autocomplete="username" required></label>
+        <label>Clave de acceso<input name="key" type="password" autocomplete="current-password" maxlength="48" required></label>
+        <p class="message" id="login-message" role="status"></p>
+        <button class="primary" type="submit">Ingresar</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="shell" id="shell" hidden>
+    <aside id="sidebar" class="sidebar">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">AL</span><span>SIGTAC<small>ALTUM LUMEN</small></span></div>
+      <nav id="navigation" aria-label="Módulos de SIGTAC"></nav>
+    </aside>
+    <header class="topbar">
+      <button id="toggle-nav" type="button" class="icon-btn menu-button" aria-expanded="false" aria-controls="sidebar" aria-label="Mostrar menú"></button>
+      <span class="top-title">Gestión del Talento Corporativo</span>
+      <div class="identity"><strong id="user-name"></strong><small id="user-role"></small></div>
+      <button id="logout" class="quiet" type="button">Cerrar sesión</button>
+    </header>
+    <main id="content" tabindex="-1"></main>
+  </div>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <div class="dialog-head"><h2 id="editor-title"></h2><button id="close-editor" class="icon-btn" type="button" aria-label="Cerrar"></button></div>
+      <div id="editor-fields" class="form-grid"></div>
+      <p class="message" id="editor-message" role="status"></p>
+      <div class="dialog-actions"><button id="cancel-editor" class="quiet" type="button">Cancelar</button><button class="primary" type="submit">Guardar</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
