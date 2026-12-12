@@ -69,6 +69,10 @@ function records(kind) { return state.data[kind] || []; }
 function nameOf(kind, id) { return records(kind).find(item => item.id === id)?.nombre || '—'; }
 function personName(item) { return item.personaId ? nameOf('personas', item.personaId) : item.nombre; }
 function dateLabel(value) { return value ? value.split('-').reverse().join('/') : '—'; }
+function evidenceLink(url, label) {
+  if (!url || !url.startsWith('https://altumlumen-design.github.io/Altum-Lumen-S.A.C./')) return escapeHtml(label);
+  return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+}
 function roleCanEdit() { return ['RH', 'ACCESOS'].includes(state.user.rol); }
 
 function badge(statusText) {
@@ -200,7 +204,14 @@ function detailPage(id) {
   const related = Object.keys(state.data).filter(kind => modules[kind] && !['personas', 'cargos', 'documentos'].includes(kind)).map(kind => {
     const items = records(kind).filter(row => row.personaId === id);
     if (!items.length) return '';
-    return panel(modules[kind].title, modules[kind].icon, table(['Registro', 'Inicio', 'Fin', 'Estado'], items.map(item => [escapeHtml(item.cargoId ? nameOf('cargos', item.cargoId) : item.nombre || item.tipo), dateLabel(item.inicio), dateLabel(item.fin), badge(item.estado)])));
+    const includeEvidence = kind === 'responsabilidades' && state.user.rol === 'RH';
+    const columns = ['Registro', 'Inicio', 'Fin', 'Estado'];
+    if (includeEvidence) columns.push('Sustento');
+    return panel(modules[kind].title, modules[kind].icon, table(columns, items.map(item => {
+      const cells = [escapeHtml(item.cargoId ? nameOf('cargos', item.cargoId) : item.nombre || item.tipo), dateLabel(item.inicio), dateLabel(item.fin), badge(item.estado)];
+      if (includeEvidence) cells.push(`${evidenceLink(item.fuente, item.referencia || '—')}${item.actoCese ? `<div class="subline">${evidenceLink(item.fuenteCese, item.actoCese)} · Cese efectivo ${dateLabel(item.ceseEfectivo)}</div>` : ''}`);
+      return cells;
+    })));
   }).join('');
   return header(data.nombre, 'Legajo institucional', `<div>${actions}</div>`) + panel('Datos del legajo', 'people', details) + related;
 }
@@ -330,7 +341,7 @@ function openIssuedDocument(id, assignmentId) {
     kind, date: new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Lima' }),
     persona: personName(assignment), cargo: nameOf('cargos', assignment.cargoId),
     unidad: records('cargos').find(row => row.id === assignment.cargoId)?.unidad,
-    inicio: assignment.inicio, fin: kind === 'CERTIFICADO' ? assignment.fin : '', referencia: assignment.referencia
+    inicio: assignment.inicio, fin: kind === 'CERTIFICADO' ? assignment.fin : '', referencia: assignment.referencia, actoCese: assignment.actoCese
   };
   documentDraft = assignment && { assignmentId, kind, requestId: crypto.randomUUID() };
   $('document-message').textContent = '';

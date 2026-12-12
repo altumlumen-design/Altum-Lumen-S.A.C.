@@ -57,6 +57,7 @@ export function renderDocument(record) {
   for (const [title, value] of [['Titular', record.persona], ['Cargo', record.cargo], ['Unidad orgánica', record.unidad], ['Referencia', record.referencia]]) {
     detail.append(element('dt', '', title), element('dd', '', value));
   }
+  if (record.actoCese) detail.append(element('dt', '', 'Acto de conclusión'), element('dd', '', record.actoCese));
   body.append(detail);
   const start = labelDate(record.inicio);
   const paragraph = record.kind === 'CERTIFICADO'
