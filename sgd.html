@@ -332,6 +332,7 @@
         <button id="masterNav" class="hidden master-only" data-page="master" onclick="go('master')"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-shield"></use></svg> Panel Maestro</button>
         <button id="masterSignNav" class="hidden master-only" type="button" onclick="fdHome()"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-sign"></use></svg> Designaciones y firmas</button>
         <button class="operational-only" type="button" onclick="openDirectory()"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-directory"></use></svg> Directorio institucional</button>
+        <button id="sigtacNav" class="hidden" type="button" onclick="openSigtac_()"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-groups"></use></svg> SIGTAC</button>
         <button id="fdPersonalNav" class="operational-only" type="button" data-page="firma" onclick="go('firma')"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-certificate"></use></svg> Mi firma digital</button>
         <button data-page="profile" onclick="go('profile')"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-account"></use></svg> Mi acceso</button>
         <button class="operational-only" type="button" onclick="openDestinationGroups_()"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-groups"></use></svg> Grupos de destino</button>
@@ -445,10 +446,18 @@ async function loadApp(){
   document.querySelectorAll('.support-only').forEach(el=>el.classList.toggle('hidden',!support));
   document.querySelectorAll('[onclick="openDirectory()"],[onclick="openManualSGD()"]').forEach(el=>el.classList.toggle('hidden',support));
   $('adminNav').classList.toggle('hidden',isMaster||b.session.role!=='ADMIN');
+  $('sigtacNav').classList.toggle('hidden',!hasSigtacShortcut_(b.session));
   setCounts(b.counts||{});syncClock(b.now);
   go(isMaster?'master':support?'support-projects':'home',false);
   clearInterval(clockSyncTimer_);
   clockSyncTimer_=setInterval(resyncClock,60000);
+}
+function hasSigtacShortcut_(session){
+  return Boolean(session&&['ADMIN','USUARIO'].includes(session.role)&&['SDRH','DADM'].includes(session.officeCode));
+}
+function openSigtac_(){
+  if(!hasSigtacShortcut_(app.session))return;
+  window.open('https://altumlumen-design.github.io/Altum-Lumen-S.A.C./sigtac/','_blank','noopener,noreferrer');
 }
 function renderOfficeContext_(session){
  const context=$('officeContext');
