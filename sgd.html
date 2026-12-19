@@ -415,10 +415,11 @@ async function openManualSGD(){
 
 async function init(){
   try{
+    if(app.token){try{await loadApp();return}catch(e){if(!/SESSION_EXPIRED|sesión vencida/i.test(e.message))throw e;sessionStorage.removeItem('sgd_portal_token');app.token=''}}
     const ctx=await api('getLoginContext');
     if(ctx.installed && ctx.versionAligned===false)$('loginWarn').innerHTML='<div class="warn">La actualización del SGD está pendiente. Contacta al administrador antes de iniciar sesión.</div>';
     if(!ctx.installed){$('loginWarn').innerHTML='<div class="warn">El acceso al SGD aún no está disponible. Contacta al administrador.</div>';return}
-    if(app.token){try{await loadApp();return}catch(e){sessionStorage.removeItem('sgd_portal_token');app.token=''}}
+
   }catch(e){$('loginWarn').innerHTML=`<div class="warn">${esc(e.message)}</div>`}
 }
 function loginFeedbackUI(message){
@@ -430,10 +431,10 @@ function loginFeedbackUI(message){
   return `<div class="login-feedback ${cls}"><span class="login-feedback-icon">${icon}</span><span><b>${esc(title)}</b>${esc(m)}</span></div>`;
 }
 async function login(){
-  try{loading(true);const r=await api('loginSGD',$('loginUser').value,$('loginPass').value);app.token=r.token;sessionStorage.setItem('sgd_portal_token',r.token);await loadApp()}catch(e){$('loginWarn').innerHTML=loginFeedbackUI(e.message)}finally{loading(false)}
+  try{loading(true);const args=[$('loginUser').value,$('loginPass').value];let r;try{r=await api('openSessionSGD',...args)}catch(ex){if(!/Operación no disponible/.test(ex.message))throw ex;r=await api('loginSGD',...args)}app.token=r.token;sessionStorage.setItem('sgd_portal_token',r.token);$('loginPass').value='';await loadApp(r.bootstrap)}catch(e){$('loginWarn').innerHTML=loginFeedbackUI(e.message)}finally{loading(false)}
 }
-async function loadApp(){
-  const token=app.token,b=await api('bootstrapSGD',token);
+async function loadApp(firstView){
+  const token=app.token,b=firstView?.session?firstView:await api('bootstrapSGD',token);
   if(app.token!==token)return;
   app.bootstrap=b;app.session=b.session;
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
