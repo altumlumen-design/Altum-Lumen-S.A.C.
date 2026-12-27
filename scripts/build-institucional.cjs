@@ -97,7 +97,8 @@ for (const person of personas) {
   }
 }
 
-const recent = [...actos].sort((a,b) => b.issuedOn.localeCompare(a.issuedOn) || collator.compare(b.code, a.code));
+const catalog = [...actos].sort((a,b) => b.issuedOn.localeCompare(a.issuedOn) || collator.compare(b.code, a.code));
+const recent = catalog.filter(x=>!x.archived);
 const types = [...new Set(actos.map(record => record.type))].sort(collator.compare);
 const offices = [...new Set(actos.map(record => record.office))].sort(collator.compare);
 const years = [...new Set(actos.map(record => record.year))].sort((a,b) => b-a);
@@ -138,12 +139,12 @@ ${aside}
 }
 
 function publicationCards() {
-  return recent.map(record => {
+  return catalog.map(record => {
     const search = [record.title, record.code, record.summary, record.office,
       ...relatedDesignations(record).map(({person}) => person.name)].join(' ');
     const pdf = record.bundle || record.pdf;
     return `<li class="publication" id="${escape(record.id)}" data-directory-item data-search="${escape(search)}" data-type="${escape(record.type)}" data-office="${escape(record.office)}" data-year="${record.year}">
-      <div class="publication-meta"><span>Emisión</span><strong>${time(record.issuedOn, shortDate)}</strong></div>
+      <div class="publication-meta"><span>${record.archived?'Histórico':'Emisión'}</span><strong>${time(record.issuedOn, shortDate)}</strong></div>
       <div class="publication-body">
         <p class="record-office">${escape(record.office)}</p>
         <h3><a class="record-title-link" href="${actPath(record)}">${escape(record.title)}</a></h3>
@@ -210,6 +211,13 @@ function pdfFile(pdf, title, depth) {
       </a>`;
 }
 
+function successor(item,isAct,depth){
+  if(!item.replacedBy) return item.id && item.archived ? '<p>Documento histórico</p>' : '';
+  const next = isAct ? byCode.get(item.replacedBy) : gestion.find(g=>g.pdf===item.replacedBy);
+  assert(next && next!==item && item.archived, 'Sustitución inválida');
+  const url=isAct?actPath(next):managementPath(next);
+  return '<p>Documento sustitutorio · <a class="text-link" href="'+depth+escape(url)+'">'+escape(next.title)+'</a></p>';
+}
 function documentPage(item, isAct) {
   const depth = isAct ? '../' : '../../';
   const pagePath = isAct ? actPath(item) : managementPath(item);
@@ -224,12 +232,12 @@ function documentPage(item, isAct) {
   const documents = item.bundle
     ? pdfFile(item.bundle, 'Resolución y anexo', depth) + pdfFile(item.pdf, 'Resolución', depth) + pdfFile(item.annex, 'Anexo', depth)
     : pdfFile(item.pdf, isAct ? item.type : item.title, depth) + (item.annex ? pdfFile(item.annex, 'Anexo', depth) : '');
-  const main = masthead(item.title, '', crumbs) + `
+  const main = masthead(item.title, item.replacedBy ? 'Versión histórica' : '', crumbs) + `
   <article class="layout content-section document-detail" aria-labelledby="extract-title">
     <div class="document-extract">${isAct ? `
       <p class="record-office">${escape(item.office)}</p>` : ''}
       <h2 id="extract-title">Extracto</h2>
-      <p>${escape(description)}</p>${!isAct && item.approval ? `<p><a class="text-link" href="../../${actPath(byCode.get(item.approval))}">${escape(byCode.get(item.approval).title)}</a></p>` : ''}${isAct ? `
+      <p>${escape(description)}</p>${successor(item,isAct,depth)}${!isAct && item.approval ? `<p><a class="text-link" href="../../${actPath(byCode.get(item.approval))}">${escape(byCode.get(item.approval).title)}</a></p>` : ''}${isAct ? `
       <p class="document-issued">Fecha de emisión · ${time(item.issuedOn)}</p>` : ''}
     </div>
     <section class="role-designation document-files" aria-labelledby="files-title">
@@ -561,7 +569,7 @@ const sitemapPages = [
   'mesa-de-partes.html', 'consultar-expediente.html', 'libro-de-reclamaciones.html',
   ...corporatePages.map(item => item.pagePath).filter(file => file.startsWith('servicios/')),
   ...personas.map(profilePath), ...directoryRoles.map(({person, role}) => rolePath(person, role)),
-  ...recent.map(actPath), ...gestion.map(managementPath),
+  ...catalog.map(actPath), ...gestion.map(managementPath),
 ];
 const sitemapItems = sitemapPages.map(file => {
   const image = sitemapImages.get(file);
@@ -573,3 +581,19 @@ update('sitemap.xml', sitemap);
 const sitemapUrls = [...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>/g)].map(([,url]) => url);
 update('sitemap.txt', sitemapUrls.join('\n') + '\n');
 console.log(`${checkOnly?'Verificados':'Generados'} ${actos.length} actos, ${gestion.length} instrumentos de gestión, ${personas.length} personas y ${directoryRoles.length} fichas de cargo.`);
+
+/* No desplegar si queda una referencia a una ficha o archivo retirado. */
+if(checkOnly){
+ const visit=dir=>fs.readdirSync(dir,{withFileTypes:true}).forEach(e=>{
+  const full=path.join(dir,e.name);
+  if(e.isDirectory()){if(!e.name.startsWith('.')&&e.name!=='node_modules')visit(full);return}
+  if(!e.name.endsWith('.html'))return;
+  for(const m of fs.readFileSync(full,'utf8').matchAll(/href=["']([^"'?#]+)["'?#]/gi)){
+    const link=new URL(m[1],base+path.relative(root,full).split(path.sep).join('/')).href;
+    if(!link.startsWith(base))continue;
+    const target=link.slice(base.length);
+    if(/^(actos|documentos)\/.*\.(html|pdf)$/i.test(target))assert(fs.existsSync(path.join(root,target)),'Enlace documental sin destino en '+e.name+' → '+target);
+  }
+ });
+ visit(root);
+}
