@@ -210,6 +210,16 @@
 .login-feedback-icon .sgd-icon,.fdSigningSpinner .sgd-icon,.resolution-progress38-icon .sgd-icon,.easy-icon .sgd-icon{width:15px;height:15px}
 .req-dot .sgd-icon,.workflow-step b .sgd-icon{width:12px;height:12px}
 </style>
+<style>
+.topbar:has(#sigepNav:not(.hidden)) .identity{min-width:0}
+@media(max-width:850px){
+ .topbar:has(#sigepNav:not(.hidden)){padding:0 9px;justify-content:space-between}
+ .topbar:has(#sigepNav:not(.hidden)) .topbrand>div:last-child,.topbar:has(#sigepNav:not(.hidden)) .clock{display:none}
+ .topbar:has(#sigepNav:not(.hidden)) .identity{padding:5px;gap:4px}
+ .topbar:has(#sigepNav:not(.hidden)) .identity .smallbtn{flex:none}
+}
+@media(max-width:480px){.topbar:has(#sigepNav:not(.hidden)) .avatar{display:none}}
+</style>
 </head>
 <body>
 <svg class="sgd-icon-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
@@ -278,6 +288,7 @@
 <section id="appView" class="hidden">
   <header class="topbar">
     <div class="topbrand"><div class="mark"><img class="brand-logo" src="https://altumlumen-design.github.io/Altum-Lumen-centro-formacion/portal-corporativo-icon.png" alt="SGD" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="mark-fallback">SGD</span></div><div><b>SGD ALTUM LUMEN</b><small>Sistema de Gestión Documental Institucional</small></div></div>
+    <button type="button" id="sigepNav" class="btn btn-outline hidden" style="flex:none;margin:0 8px;padding:8px 12px" title="Administración del portal institucional · Acceso con clave de SIGEP" onclick="openSigep_()">SIGEP</button>
     <div class="clock"><b id="clockTime">--:--:--</b><small id="clockDate">Hora oficial del servidor</small></div>
     <div class="identity"><div class="avatar" id="avatar">AL</div><div style="min-width:0"><b id="identityOffice">—</b><small id="identityUser">—</small></div><button class="smallbtn" type="button" onclick="logout()" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="sgd-icon" aria-hidden="true" focusable="false"><use href="#sgd-icon-logout"></use></svg></button></div>
   </header>
@@ -448,10 +459,20 @@ async function loadApp(firstView){
   document.querySelectorAll('[onclick="openDirectory()"],[onclick="openManualSGD()"]').forEach(el=>el.classList.toggle('hidden',support));
   $('adminNav').classList.toggle('hidden',isMaster||b.session.role!=='ADMIN');
   $('sigtacNav').classList.toggle('hidden',!hasSigtacShortcut_(b.session));
+  $('sigepNav')?.classList.toggle('hidden',!hasSigepShortcut_(b.session));
   setCounts(b.counts||{});syncClock(b.now);
   go(isMaster?'master':support?'support-projects':'home',false);
   clearInterval(clockSyncTimer_);
   clockSyncTimer_=setInterval(resyncClock,60000);
+}
+function hasSigepShortcut_(s){
+  return !!s && (s.role==='MAESTRO'||(s.officeCode==='OIII'&&['ADMIN','USUARIO','RESPONSABLE_OFICINA'].includes(s.role)));
+}
+function openSigep_(){
+  if(!app.token||!hasSigepShortcut_(app.session))return;
+  if(app.savingDraft){alert('Espera a que termine el guardado.');return}
+  if(app.currentDraft&&!confirm('Antes de abrir SIGEP, guarda tu trabajo en el SGD. ¿Deseas continuar?'))return;
+  location.assign('./sigep/');
 }
 function hasSigtacShortcut_(session){
   return Boolean(session&&['ADMIN','USUARIO'].includes(session.role)&&['SDRH','DADM'].includes(session.officeCode));
@@ -475,6 +496,7 @@ function resetLoginState(msg){
   app.serverEpoch=0;
   closeDrawer();closeModal();loading(false);
   sessionStorage.removeItem('sgd_portal_token');
+  $('sigepNav')?.classList.add('hidden');
   app.token='';app.session=null;app.bootstrap=null;app.page='home';app.currentDraft=null;app.savingDraft=false;app.boxItems={};app.aiDraft=null;app.aiLast=null;
   app.signatureInboxCache=null;app.signatureInboxJustCompleted=false;app.annexSignatureInbox42=null;masterData240=null;masterTab240='users';mySignatureState240=null;
   app.newState={principal:'',primaryDestinations:[],copies:[],destinations:[],externalDestinations:[],references:[],attendsDocumentIds:[],attendsDocuments:[],requestId:''};

@@ -10,7 +10,7 @@ const between=(source,first,next)=>{
   assert(begin>=0&&end>begin,first);
   return source.slice(begin,end);
 };
-const account=between(portal,'async function loadApp()','function setCounts(c={})');
+const account=between(portal,'async function loadApp(firstView)','function setCounts(c={})');
 const viewer=between(portal,'function fdClose(){','function fdToggleSecret');
 const status=between(portal,'function fdSigningScreen_(','function fdSigningToEmission_');
 const timer=portal.match(/^\s*(?:let|var) fdSigningElapsedTimer_[^\r\n]*;/m)?.[0]||'';

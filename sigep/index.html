@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIGEP · Altum Lumen</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><base target="_blank">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#142f41;font:15px/1.5 "Segoe UI",system-ui,sans-serif;--ink:#103e59;--muted:#536979;--line:#dce5ec;--red:#b10e2e}
+button,input,textarea,select{font:inherit;color:inherit}button,a{cursor:pointer;touch-action:manipulation}a{color:#175e80}button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:white;border-radius:9px;min-height:43px;padding:9px 15px;font-size:14px;font-weight:600;text-decoration:none}button:hover,.button:hover{background:#eef6fa}button:disabled{opacity:.55;cursor:wait}.primary,.primary:hover{background:var(--ink);color:white;border-color:transparent}.primary:hover{background:#1c5676}.link{background:transparent;color:#195c7e;border:0;padding:6px 9px}svg{flex:none;width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+header{background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:13px 3.4%;gap:19px}header img{width:137px;height:52px;object-fit:contain}header strong{border-left:1px solid var(--line);padding-left:19px;letter-spacing:.07em;font-size:20px}header small{display:block;letter-spacing:0;font-size:12px;font-weight:500}.spacer{flex:1}
+main{max-width:1260px;margin:0 auto;padding:36px 3.5%;display:grid;grid-template-columns:205px minmax(0,1fr);gap:4%}
+nav{display:flex;flex-direction:column;gap:5px}nav button{justify-content:start;border:0;background:transparent;color:#486273;padding:12px;white-space:nowrap;font-weight:500}nav .selected{background:#dfedf4;color:var(--ink);font-weight:700}nav small,.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:#627887}nav small{padding:10px 12px}nav span{margin-left:auto;font-size:12px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.04em;line-height:1.2}h2{font-size:21px;line-height:1.3}h3{font-size:16px}p,small{color:var(--muted)}p{margin-top:6px}small{font-size:13px}section,article,div,fieldset,form{min-width:0}section,article,dialog{overflow-wrap:anywhere}.between,.actions,.tools,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.between{justify-content:space-between;margin-bottom:22px}.actions{justify-content:end}.panel{background:white;border-radius:15px;border:1px solid var(--line);box-shadow:0 3px 10px #123c5704}.tools{padding:18px;border-bottom:1px solid var(--line)}.tools label{position:relative;flex:1 1 200px}.tools svg{position:absolute;left:13px;top:13px;color:#628092}.tools input{padding-left:40px}.tools select{width:auto;max-width:100%;flex:0 1 215px}
+input,textarea,select{padding:10px 12px;border:1px solid #bccdd8;border-radius:8px;width:100%;min-height:44px;background:white;font-weight:400;font-size:15px;min-width:0}textarea{resize:vertical;min-height:104px}input[type=checkbox]{width:19px;min-height:19px;accent-color:var(--ink)}input[type=file]{font-size:14px;border:1px dashed #8daabb;background:#f6fafc}input::file-selector-button{border:0;border-radius:5px;background:#deebf3;color:var(--ink);padding:6px 10px;margin-right:12px;cursor:pointer}input:read-only:not([type=file],[type=checkbox]){background:#f2f5f7}:focus-visible{outline:3px solid #4198bf;outline-offset:2px}
+.row{padding:18px 20px;flex-wrap:nowrap;border-bottom:1px solid #e5ecf0;gap:16px}.doc{width:41px;height:44px;background:#edf5fa;border-radius:10px;color:#265b75;display:grid;place-items:center;flex:none}.doc svg{width:22px;height:22px}.row h3{font-weight:620;font-size:15px}.row p{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0}.row small{font-size:12px}.row .link{min-width:43px}.row .actions{gap:3px;flex:none}.tag{font-size:12px;padding:5px 10px;border-radius:6px;background:#e6f5ef;color:#206452;font-weight:600}.notice,.warn{background:#fff7e7;color:#75481b}.notice{padding:13px 16px;border-radius:9px;font-size:14px;margin-bottom:18px}.error{background:#fff0f0;color:#9a1829}.pages{padding:12px 20px;font-size:13px;color:var(--muted);margin:0}.pages button{min-height:38px;padding:6px 12px}
+form,.pad{padding:25px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px}.fields label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:6px}.fields small{font-weight:400}.fields .check,.check{display:flex;align-items:center;flex-direction:row;gap:8px;font-size:14px}.full,.fields h3{grid-column:1/-1}.fields h3{padding-top:16px;border-top:1px solid var(--line);color:var(--ink)}.fields h3:first-child{padding-top:0;border:none}.fields .fields{grid-column:1/-1}form>.actions{padding-top:20px;margin-top:23px;border-top:1px solid var(--line)}dialog{border:0;border-radius:16px;color:inherit;max-width:min(94%,605px);width:100%;padding:26px;max-height:90dvh}dialog::backdrop{background:#061e33a6}dialog article{padding:18px 0}dialog .check{margin:15px 0}dialog .actions{margin-top:20px}dialog p{white-space:pre-line}#live{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(540px,94vw);z-index:5;box-shadow:0 4px 20px #132f411a}.empty{text-align:center;padding:42px 16px}summary{cursor:pointer}button svg{pointer-events:none}[hidden]{display:none!important}
+@media(max-width:970px){main{display:block;padding-top:14px}nav{flex-direction:row;overflow:auto;margin-bottom:22px;padding-bottom:6px}nav small,nav span{display:none}nav button{padding:10px 13px}.row{gap:9px}header{gap:12px}header strong{padding-left:12px}}
+@media(max-width:650px){header img{width:100px;height:42px}header{padding:8px 4%;gap:9px}header strong{font-size:17px}header small,.outer,.doc,.row .editText{display:none}header .tag{font-size:11px;padding:5px}.row{padding:14px;align-items:start}.row .actions{flex-direction:column}.tools{padding:13px;gap:9px}.tools label,.tools select{flex-basis:100%;width:100%}.fields{grid-template-columns:minmax(0,1fr);gap:16px}.between{gap:14px;margin-bottom:16px}.pages{padding:12px;margin:0}.pages .actions{gap:4px}.pages button{padding:7px}.pages small{font-size:12px}form,.pad,dialog{padding:17px}input,textarea,select{font-size:16px}.actions button{flex:1}form>.actions button{flex:auto}.row button{min-height:38px}h1{font-size:27px}p{font-size:14px}nav{gap:2px;display:grid;grid-template-columns:1fr 1fr 1fr}nav button{background:white;white-space:normal;flex-direction:column;text-align:center;gap:4px;font-size:12px;padding:9px 3px;border:1px solid var(--line)}}
+.ops{display:grid;gap:8px;margin-top:15px}.ops button{justify-content:flex-start}.ops button:disabled{cursor:not-allowed}.ops [data-op=erase],.ops [data-op=withdraw]{color:#a41028}#apply{margin-top:15px}#effect{margin:12px 0}#effect small{display:inline-block}#effect article{padding:0}nav button[data-nav=trash]{order:1}@media(max-width:650px){nav button[data-nav=trash]{grid-column:1/-1;flex-direction:row}.row .actions{gap:0}.row .actions button{min-height:42px}}@media(min-width:651px) and (max-width:970px){nav{flex-wrap:wrap}}
+header{flex-wrap:wrap}#access{max-width:500px;padding:30px 14px;margin:5vh auto}#access label{display:block;margin:20px 0;font-weight:600}#access input{margin-top:6px}#access button{width:100%}#access h1{font-size:27px;margin-top:8px}#loginMessage{color:#9c102d}#mode{display:none}@media(max-width:650px){#access{margin:0 auto}header .button,header button{padding:8px;font-size:12px}} </style></head><body>
+<header><img src="https://altumlumen-design.github.io/Altum-Lumen-S.A.C./logo-1.png" alt="Altum Lumen"><strong>SIGEP<small>Gestión del portal institucional</small></strong><div class="spacer"></div><span class="tag" id="mode">Cargando…</span><a class="button outer" href="https://altumlumen-design.github.io/Altum-Lumen-S.A.C./transparencia.html" rel="noopener">Ver portal ↗</a><button id="leave" hidden>Cerrar SIGEP</button><a class="button" target="_self" href="../sgd.html">Volver al SGD</a></header>
+<section id="access"><form class="panel" id="sigepLogin"><div class="eyebrow">Altum Lumen · SIGEP</div><h1>Acceso al portal institucional</h1><p>Usa las credenciales de SIGEP asignadas a tu perfil del SGD.</p><label>Usuario de SIGEP<input name="account" required autocomplete="username" placeholder="Ej. OIII" maxlength="30"></label><label>Contraseña de SIGEP<input type="password" name="password" required maxlength="160" autocomplete="current-password" placeholder="Ingresa tu clave de SIGEP"></label><button class="primary">Ingresar a SIGEP</button><p role="status" id="loginMessage"></p></form></section><main hidden><nav aria-label="Secciones" id="menu"></nav><section id="view"><div class="panel pad">Cargando el catálogo institucional…</div></section></main>
+<div id="live" role="status" hidden></div><dialog id="modal" aria-labelledby="dlgTitle"></dialog>
+<script>
+// Reglas compartidas entre la vista previa y el servidor. Ninguna ruta proviene del navegador.
+const offices_ = {
+ GG:['Gerencia General','Resolución de Gerencia General','gerencia-general','RGG'],
+ DA:['Dirección Académica','Resolución Directoral','direccion-academica','RDA'],
+ DADM:['Dirección de Administración','Resolución Directoral','direccion-administracion','RDADM'],
+ SDRH:['Subdirección de Recursos Humanos','Resolución Subdirectoral','subdireccion-recursos-humanos','RSDRH'],
+ SGRH:['Subgerencia de Recursos Humanos','Resolución Subgerencial','subgerencia-recursos-humanos','RSGRH']
+};
+const labels_={portada:'Inicio · Presentación',trabajo:'Nosotros · Cómo trabajamos',alianzas:'Nosotros · Alianzas',organizacion:'Nosotros · Organización',estructura:'Nosotros · Estructura',direcciones:'Nosotros · Direcciones'};
+function ok_(yes,msg){if(!yes)throw Error(msg)}
+function slug_(s){const t=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,94).replace(/^-|-$/g,'');ok_(t,'Escribe un nombre con letras o números.');return t}
+function change_(input,q,files){
+ const data=JSON.parse(JSON.stringify(input)), writes={}, {actos,gestion}=data.publicaciones, people=data.directorio.personas;
+ const text=(k,max)=>{let v=typeof q[k]==='string'?q[k].trim():'';ok_(v && v.length<=(max||1600)&&!/[<>\x00-\x08]/.test(v),'Revisa el campo «'+k+'». Debe contener texto simple de hasta '+(max||1600)+' caracteres.');return v};
+ const num=(k,max)=>{const v=text(k,5);ok_(/^\d+$/.test(v)&&+v>0&&+v<=max,'Número inválido en '+k);return +v};
+ const date=()=>{const v=text('fecha',10);ok_(/^20\d\d-\d\d-\d\d$/.test(v)&&!isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v,'Verifica la fecha.');return v};
+ const save=(field,path)=>{ok_(files[field]&&typeof files[field]==='string','Falta el archivo de '+field);writes[path]=files[field];return path};
+ const lookup=(list,key,id)=>{const x=list.find(a=>a[key]===id);ok_(x,'El registro cambió. Actualiza el catálogo.');return x};
+ let title,summary,page,group,details=[];
+ function instrument(pdf,year,code){
+   const old=q.tipo==='gestion'&&q.id?lookup(gestion,'pdf',q.id):null;
+   const name=text('instrumento',200), description=text('descripcion');
+   if(!pdf)pdf=old?old.pdf:'documentos/gestion/'+slug_(name)+'-'+year+'.pdf';
+   ok_(old||!gestion.some(g=>g.pdf===pdf),'Ya existe ese instrumento. Edita su ficha o distingue la versión en el nombre.');
+   if(!old && !writes[pdf])save('documento',pdf);
+   if(old && files.documento){
+     ok_(!actos.some(a=>a.annex===pdf||a.pdf===pdf),'Este PDF está vinculado a una resolución. Registra una nueva versión para conservar el original.');
+     save('documento',pdf);
+   }
+   if(code)lookup(actos,'code',code);
+   const item={title:name,description,year,pdf,archived:q.archivado===true};
+   if(code)item.approval=code;
+   if(q.sustituye){
+     ok_(q.sustituye!==pdf&&!item.archived,'Revisa el instrumento que se sustituye.');
+     const prev=lookup(gestion,'pdf',q.sustituye);prev.archived=true;details.push('Pasará al histórico · '+prev.title);
+   }
+   if(old){delete old.approval;Object.assign(old,item)}else gestion.unshift(item);
+   details.push((item.archived?'Histórico':'Vigente')+' · '+name+(code?' · '+code:''));
+   return item;
+ }
+ if(q.tipo==='acto'){
+   group='publicaciones';
+   const old=q.id?lookup(actos,'id',q.id):null,issuedOn=date(),year=+issuedOn.slice(0,4);
+   const sig=text('organo',8);ok_(Object.keys(offices_).includes(sig),'Elige un órgano emisor.');
+   const [office,type,folder,prefix]=offices_[sig],n=String(num('numero',99999)).padStart(5,'0');
+   const code=n+'-'+year+'-AL/'+sig,id=slug_(code);
+   ok_(!old||old.code===code,'No cambies el código ni el año de una ficha existente.');
+   ok_(!actos.some(a=>a!==old&&(a.code===code||a.id===id)),'Esta resolución ya existe. Busca su número en el catálogo y elige Editar.');
+   const base='documentos/actos-resolutivos/'+year+'/'+folder+'/'+prefix+'-'+code.replace('/','-');
+   const pdf=old?old.pdf:base+'.pdf';
+   title=old?old.title:type+' N.° '+code;summary=text('extracto');page='actos/'+id+'.html';
+   details.push(office+' · '+issuedOn);
+   if(!old||files.documento)save('documento',pdf);
+   const act=old||{id,code,title,type,office,year,pdf};
+   Object.assign(act,{issuedOn,summary});
+   if(!old)actos.push(act);
+   if(files.anexo||q.gestion){
+     ok_(!act.annex||!gestion.some(g=>g.pdf===act.annex),'El anexo es un instrumento publicado. Conserva el original y registra una nueva versión.');
+     const path=act.annex||(q.gestion?'documentos/gestion/'+slug_(text('instrumento',200))+'-'+year+'.pdf':base+'-anexo.pdf');
+     act.annex=save('anexo',path);
+     if(q.gestion)instrument(path,year,code);
+   }
+   if(files.conjunto){ok_(act.annex,'Adjunta también el anexo.');act.bundle=save('conjunto',act.bundle||base+'-con-anexo.pdf')}
+   ok_(!(old&&old.bundle&&(files.documento||files.anexo)&&!files.conjunto),'Actualiza también la copia de consulta conjunta.');
+ }else if(q.tipo==='gestion'){
+   group='publicaciones';const y=num('anio',2099);ok_(y>=2000,'Revisa el año.');
+   const item=instrument(null,y,q.aprueba);title=item.title;summary=item.description;page=item.pdf.replace(/\.pdf$/,'.html');
+ }else if(q.tipo==='cargo'){
+   group='directorio';const name=text('nombre',140),office=text('unidad',170);
+   const person=q.persona?lookup(people,'id',q.persona):{name,id:slug_(name),roles:[]};
+   if(!q.persona){ok_(!people.some(p=>p.id===person.id),'Esa persona ya existe. Selecciona su perfil.');people.push(person)}
+   person.name=name;person.summary=text('perfil');if(files.foto)person.photo=save('foto','funcionario-'+person.id+'.png');
+   const role=q.id?lookup(person.roles,'id',q.id):{id:slug_(office)};
+   if(!q.id){ok_(!people.some(p=>p.roles.some(r=>r.id===role.id||slug_(r.office)===role.id)),'La unidad ya tiene titular. Revisa la designación vigente.');person.roles.push(role)}
+   ok_(!people.some(p=>p.roles.some(r=>r!==role&&r.orden===Number(q.orden))),'El orden ya está asignado a otro cargo.');
+   const email=text('correo',150);ok_(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),'Revisa el correo.');
+   const cat=text('grupo',60);ok_(['Alta dirección','Asesoramiento','Apoyo','Órganos de línea'].includes(cat),'Elige el grupo.');
+   const ref=q.norma?{code:lookup(actos,'code',q.norma).code,article:num('articulo',999)}:{label:text('sustento',220)};
+   if(role.designation&&role.designation.extract&&role.designation.code===ref.code&&role.designation.article===ref.article)ref.extract=role.designation.extract;
+   Object.assign(role,{office,email,title:text('cargo',180),group:cat,effectiveOn:date(),orden:num('orden',999),responsibilities:text('funciones'),temporary:!!q.temporal,designation:ref});
+   title=name;summary=role.title+(role.temporary?' (DT)':'')+' · '+office;details.push(email,role.effectiveOn,ref.code?ref.code+' · Art. '+ref.article:ref.label,person.summary,role.responsibilities);
+   page='funcionarios/'+person.id+'/'+role.id+'.html';
+ }else{
+   ok_(q.tipo==='portal'&&Object.keys(labels_).includes(q.id),'Sección desconocida.');
+   group='portal';title=labels_[q.id];summary=text('contenido');data.portal[q.id]=summary;page=q.id==='portada'?'index.html':'informacion-institucional.html';
+   if(q.id==='estructura'){data.portal.rof=lookup(actos,'code',q.rof).code;details.push(q.rof)}
+ }
+ ok_(Object.keys(writes).length||JSON.stringify(input[group])!==JSON.stringify(data[group]),'No hay cambios para publicar.');
+ return {data,group,title,summary,page,details,writes};
+}
+
+const actions_={archive:'Archivar',activate:'Volver a vigentes',replace:'Sustituir',number:'Corregir número',annex:'Quitar anexo',withdraw:'Retirar',erase:'Eliminar',restore:'Restaurar'};
+function identity_(x){return x.id||x.pdf}
+function docPage_(x){return x.id?'actos/'+x.id+'.html':x.pdf.replace(/\.pdf$/,'.html')}
+function assets_(x){return [x.pdf,x.annex,x.bundle].filter(Boolean)}
+function list_(d,t){ok_(['acto','gestion'].includes(t),'Tipo incorrecto.');return t==='acto'?d.publicaciones.actos:d.publicaciones.gestion}
+function links_(d,x){
+ const notes=[],code=x.code,all=d.publicaciones.actos.concat(d.publicaciones.gestion);
+ for(const a of all){
+  if(identity_(a)===identity_(x))continue;
+  if(a.replacedBy===(code||x.pdf)||code&&(a.approval===code||[a.summary,a.description].some(s=>s&&s.includes(code)))||assets_(x).some(f=>assets_(a).includes(f)))notes.push(a.title);
+ }
+ if(code){
+  if(d.portal.rof===code)notes.push('Nosotros · ROF');
+  if(['00012-2025-AL/GG','00019-2026-AL/GG','00020-2026-AL/GG','00021-2026-AL/GG'].includes(code))notes.push('Página corporativa de servicios');
+  d.directorio.personas.forEach(p=>p.roles.forEach(r=>{if(r.designation.code===code)notes.push(p.name+' · '+r.title)}));
+  if((d.directorio.cambios||[]).some(c=>c.references?.includes(code)))notes.push('Historial del directorio');
+  if(Object.values(d.portal).some(v=>v!==code&&String(v).includes(code)))notes.push('Texto institucional');
+ }
+ return [...new Set(notes)];
+}
+function transition_(source,q,old){
+ const data=JSON.parse(JSON.stringify(source)),list=list_(data,q.tipo),op=q.op;
+ ok_(Object.keys(actions_).includes(op),'Operación inválida.');
+ const i=list.findIndex(a=>identity_(a)===q.id);
+ const x=op==='restore'?old?.record:list[i];
+ ok_(x&&identity_(x)===q.id,'El registro cambió. Actualiza el panel.');
+ const key=identity_(x),before=docPage_(x),removed=[],reuse=[],details=[],refs=links_(data,x);
+ const safe=()=>ok_(!refs.length,'Resuelve los vínculos antes de continuar · '+refs.join(' · '));
+ const title=actions_[op]+' · '+x.title;
+ let page=before;
+ if(op==='restore'){
+  ok_(i===-1&&!list.some(a=>a.code&&a.code===x.code),'Ya se reutilizó el código o la ruta. No se sobrescribirá.');
+  ok_(!x.approval||data.publicaciones.actos.some(a=>a.code===x.approval),'Primero restaura la resolución aprobatoria.');
+  ok_(!x.replacedBy||list.some(a=>(a.code||a.pdf)===x.replacedBy),'Primero restaura el sustituto.');
+  list.splice(Math.min(old.index,list.length),0,x);assets_(x).forEach(p=>reuse.push([p,p]));
+  details.push('Se recuperarán la ficha y los archivos de la versión retirada.');
+ }else if(op==='withdraw'||op==='erase'){
+  safe();list.splice(i,1);removed.push(before,...assets_(x));page=q.tipo==='acto'?'proyectos-resolutivos.html':'documentos-gestion.html';
+  details.push(op==='erase'?'Sin recuperación desde Papelera.':'Se podrá restaurar desde Papelera.','Se retirarán la ficha y los PDF de la versión activa. Las versiones anteriores siguen en el historial público de GitHub.');
+ }else if(op==='annex'){
+  ok_(x.annex,'Esta ficha no tiene anexo.');safe();removed.push(x.annex);if(x.bundle)removed.push(x.bundle);delete x.annex;delete x.bundle;
+  details.push('Se quitarán el anexo y la copia conjunta, si existe. El PDF principal se conserva.');
+ }else if(op==='number'){
+  safe();ok_(x.code&&/^\d{1,5}$/.test(q.number)&&+q.number>0,'Indica un correlativo de 1 a 99999.');
+  const n=String(q.number).padStart(5,'0'),c=n+x.code.slice(5);
+  ok_(!list.some(a=>a.code===c),'Ese código ya existe.');
+  const prev=x.code; x.title=x.title.replace(prev,c);x.code=c;x.id=slug_(c);removed.push(before);
+  for(const f of ['pdf','annex','bundle'])if(x[f]){
+    const p=x[f],next=p.replace(prev.replace('/','-'),c.replace('/','-'));
+    if(p!==next){reuse.push([next,p]);removed.push(p);x[f]=next}
+  }
+  page=docPage_(x);details.push('Nuevo código · '+c,'Cambian los enlaces de la ficha y los archivos renumerados. El PDF firmado no se modifica.');
+ }else if(op==='replace'){
+  const next=list.find(a=>identity_(a)===q.next);
+  ok_(next&&next!==x&&!next.archived&&!x.replacedBy,'Elige una publicación vigente distinta.');
+  x.archived=true;x.replacedBy=next.code||next.pdf;details.push('Sustituto · '+next.title,'La ficha histórica enlazará con la nueva publicación.');
+ }else{
+  ok_((op==='archive')!==!!x.archived,'Estado sin cambios.');
+  x.archived=op==='archive';delete x.replacedBy;
+  details.push(x.archived?'Seguirá accesible como antecedente histórico.':'Volverá al listado vigente.');
+ }
+ if(refs.length)details.push('Vínculos conservados · '+refs.join(' · '));
+ return {data,group:'publicaciones',page,title,details,summary:x.summary||x.description,writes:{},removed,reuse,key,before,index:i,newKey:identity_(x)};
+}
+
+const $=s=>document.querySelector(s),view=$('#view'),modal=$('#modal'),menu=$('#menu'),root='https://altumlumen-design.github.io/Altum-Lumen-S.A.C./';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={acto:'M6 3h9l4 4v14H5V3z M14 3v6h5M9 13h6m-6 4h4',gestion:'M3 6h7l2 2h9v12H3z M3 11h18',cargo:'M16 19v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M13 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4q6 3 0 6 M18 13q4 1 3 6',portal:'M3 4h18v16H3z M3 9h18 M9 9v11',historial:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2',config:'M4 6h8m5 0h3M4 12h2m5 0h9M4 18h8m5 0h3M12 4h5v4h-5zM6 10h5v4H6zM12 16h5v4h-5z',edit:'M4 20l1-5L17 3l4 4L9 19zM14 6l4 4',add:'M12 4v16M4 12h16',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',open:'M14 4h6v6M20 4L10 14M11 5H4v15h15v-7'};
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+const titles={acto:'Resoluciones',gestion:'Gestión',cargo:'Directorio',portal:'Páginas',historial:'Historial'};
+const nouns={acto:'resolución',gestion:'instrumento',cargo:'cargo',portal:'sección'};
+const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let state,db,tab='acto',entries=[],page=0,draft,dirty=false,busy=false,timeout,monitor;
+
+const message=e=>String(e.message||e).replace(/^.*?Error: /,'');
+function tell(msg,bad=false){const b=$('#live');clearTimeout(timeout);b.hidden=false;b.className='notice'+(bad?' error':'');b.textContent=msg;timeout=setTimeout(()=>b.hidden=true,7000)}
+function task(fn){return async e=>{if(e)e.preventDefault();if(busy)return;busy=true;const el=e?.submitter||e?.currentTarget;if(el)el.disabled=true;try{await fn(e)}catch(err){if(modal.open){$('#problem').textContent=message(err)}else tell(message(err),true)}finally{busy=false;if(el)el.disabled=false}}}
+const option=(v,label,sel)=>'<option value="'+esc(v)+'" '+(v===sel?'selected':'')+'>'+esc(label)+'</option>';
+const fmt=v=>v?.split('-').reverse().join('/');
+const demo=false;
+async function init(){
+ try{state=demo||await rpc('cargar');db=state.data;$('#mode').textContent=demo?'Simulador':state.connected?'GitHub conectado':'Solo lectura';$('#mode').className=state.connected?'tag':'tag warn';show(tab);const pending=state.history.find(j=>['revisando','desplegando'].includes(j.state));if(pending)watch(pending.id)}
+ catch(e){view.innerHTML='<div class="panel pad"><h2>No se pudo abrir el catálogo</h2><p>'+esc(message(e))+'</p><button id="retry">Reintentar</button></div>';$('#retry').onclick=init}
+}
+function show(k){
+ if(dirty&&!confirm('¿Salir sin guardar los cambios de este formulario?'))return;
+ tab=k;dirty=false;page=0;draft=null;window.scrollTo(0,0);
+ const {actos,gestion}=db.publicaciones,people=db.directorio.personas;
+ const counts={acto:actos.length,gestion:gestion.length,cargo:people.reduce((s,p)=>s+p.roles.length,0)};
+ menu.innerHTML='<small>Administración</small>'+Object.keys(titles).map(t=>'<button type="button" data-nav="'+t+'" '+(k===t?'class="selected" aria-current="page"':'')+'>'+icon(t)+titles[t]+'<span>'+(counts[t]||'')+'</span></button>').join('');
+ menu.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.nav));
+ if(k==='trash')return bin();
+ 
+ if(k==='historial')return historyView();
+ if(k==='acto')entries=[...actos].sort((a,b)=>b.issuedOn.localeCompare(a.issuedOn)||b.code.localeCompare(a.code)).map(x=>({x,title:x.title,summary:x.summary,meta:(x.archived?'Histórico · ':'')+x.office+' · '+fmt(x.issuedOn),filter:x.office,url:'actos/'+x.id+'.html'}));
+ if(k==='gestion')entries=gestion.map(x=>({x,title:x.title,summary:x.description,meta:x.year+' · '+(x.archived?'Histórico':'Vigente'),filter:x.archived?'Histórico':'Vigente',url:x.pdf.replace(/\.pdf$/,'.html')}));
+ if(k==='cargo')entries=people.flatMap(p=>p.roles.map(x=>({x,p,title:p.name,summary:x.title+(x.temporary?' (DT)':''),meta:x.office+' · '+x.email,filter:x.group,url:'funcionarios/'+p.id+'/'+x.id+'.html'}))).sort((a,b)=>a.x.orden-b.x.orden);
+ if(k==='portal')entries=Object.entries(labels_).map(([id,title])=>({x:{id},title,summary:db.portal[id],meta:'Texto institucional',url:id==='portada'?'index.html':'informacion-institucional.html'}));
+ const filters=[...new Set(entries.map(x=>x.filter).filter(Boolean))];
+ const heading={acto:'Resoluciones',gestion:'Documentos de gestión',cargo:'Directorio institucional',portal:'Páginas del portal'}[k];
+ view.innerHTML='<div class="between"><div><h1>'+heading+'</h1><p>'+({acto:'Consulta, corrige o publica un acto resolutivo.',gestion:'Administra instrumentos vigentes y versiones anteriores.',cargo:'Edita perfiles, cargos y designaciones.',portal:'Actualiza la portada y la sección Nosotros.'})[k]+'</p></div>'+(k==='portal'?'':'<button id="new" class="primary">'+icon('add')+(k==='acto'?'Nueva resolución':k==='cargo'?'Agregar cargo':'Nuevo instrumento')+'</button>')+'</div>'+
+ (!state.connected?'<div class="notice">'+(demo?'Modo de práctica. Los cambios se simulan en esta ventana y se pierden al recargar.':'Puedes revisar y preparar fichas. Conecta GitHub en Configuración para publicar.')+'</div>':'')+
+ '<div class="panel"><div class="tools"><label>'+icon('search')+'<input id="find" type="search" aria-label="Buscar" placeholder="'+(k==='acto'?'Buscar por número, órgano o asunto':'Buscar en '+heading.toLowerCase())+'"></label>'+(filters.length?'<select id="filter" aria-label="Filtrar"><option value="">'+({acto:'Todos los órganos',gestion:'Todas las versiones',cargo:'Todos los grupos'})[k]+'</option>'+filters.map(x=>option(x,x)).join('')+'</select>':'')+'</div><div id="rows"></div></div>';
+ if($('#new'))$('#new').onclick=()=>edit();$('#find').oninput=()=>{page=0;render()};if($('#filter'))$('#filter').onchange=$('#find').oninput;render();
+}
+function render(){
+ const term=normalize($('#find').value.trim()),f=$('#filter')?.value;
+ const found=entries.filter(x=>(!f||x.filter===f)&&normalize([x.title,x.meta,x.summary].join(' ')).includes(term)),start=page*8;
+ $('#rows').innerHTML=found.slice(start,start+8).map(a=>'<article class="row"><div class="doc">'+icon(tab)+'</div><div class="spacer"><h3>'+esc(a.title)+'</h3><small>'+esc(a.meta)+'</small><p>'+esc(a.summary)+'</p></div><div class="actions"><a class="button link" rel="noopener" aria-label="Ver ficha pública" title="Ver ficha pública" href="'+root+esc(a.url)+'">'+icon('open')+'</a><button class="link" aria-label="Editar '+esc(a.title)+'" data-edit="'+entries.indexOf(a)+'">'+icon('edit')+'<span class="editText">Editar</span></button>'+(managed(tab)?'<button class="link" title="Administrar publicación" aria-label="Administrar '+esc(a.title)+'" data-manage="'+entries.indexOf(a)+'">•••</button>':'')+'</div></article>').join('')+(found.length?'<div class="between pages"><small>'+(start+1)+'–'+Math.min(start+8,found.length)+' de '+found.length+' registros</small><div class="actions">'+(page?'<button id="prev">Anterior</button>':'')+(start+8<found.length?'<button id="next">Siguiente</button>':'')+'</div></div>':'<p class="empty">Ningún resultado. Prueba con otro término.</p>');
+ document.querySelectorAll('[data-manage]').forEach(b=>b.onclick=()=>manage(entries[+b.dataset.manage]));
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(entries[+b.dataset.edit]));
+ for(const [id,n] of [['prev',-1],['next',1]])if($('#'+id))$('#'+id).onclick=()=>{page+=n;render();view.scrollIntoView()};
+}
+function field(k,label,example,value='',kind='text',wide=false,optional=false){
+ const attrs='name="'+k+'" '+(optional?'':'required')+' placeholder="'+esc(example)+'" ';
+ return '<label class="'+(wide||kind==='area'?'full':'')+'">'+label+(kind==='area'?'<textarea '+attrs+' maxlength="1600">'+esc(value)+'</textarea>':'<input '+attrs+'type="'+kind+'" value="'+esc(value)+'">')+'<small>Ej. '+esc(example)+'</small></label>';
+}
+function pick(k,label,list,val,blank='',wide=false){
+ return '<label class="'+(wide?'full':'')+'">'+label+'<select name="'+k+'" '+(blank?'':'required')+'>'+(blank?option('',blank,val):'')+list.map(a=>Array.isArray(a)?option(a[0],a[1],val):option(a,a,val)).join('')+'</select></label>';
+}
+const flag=(k,label,v)=>'<label class="check full"><input name="'+k+'" type="checkbox" '+(v?'checked':'')+'>'+label+'</label>';
+const upload=(k,label,old,required=false)=>'<label class="full">'+label+'<input name="'+k+'" type="file" accept="'+(k==='foto'?'image/png':'.pdf,application/pdf')+'" '+(required?'required':'')+'><small>'+(old?'Se conserva '+esc(old.split('/').pop())+' salvo que cargues otro archivo.':k==='foto'?'Ej. retrato.png':'Ej. '+(k==='anexo'?'Anexo.pdf':'Documento-firmado.pdf')+' · Máximo 12 MB en conjunto.')+'</small></label>';
+function edit(a){
+ const x=a?.x||{},p=a?.p||{},is=!!a,acts=[...db.publicaciones.actos].reverse().map(r=>r.code);
+ const instrument=()=>field('instrumento','Nombre del instrumento','Reglamento de Organización y Funciones',tab==='gestion'?x.title:'','text',true)+field('descripcion','Extracto','Aprueba la estructura y las funciones de las unidades orgánicas.',x.description,'area')+pick('sustituye','Instrumento que pasa al histórico',db.publicaciones.gestion.filter(g=>!g.archived&&g.pdf!==x.pdf).map(g=>[g.pdf,g.title]),'','Ninguno',true);
+ let h='';
+ if(tab==='acto')h='<h3>Identificación del documento</h3>'+pick('organo','Órgano emisor',Object.entries(offices_).map(([v,t])=>[v,t[0]]),x.code?.split('/')[1]||'GG','',true)+field('numero','Número correlativo','00029',x.code?.slice(0,5))+field('fecha','Fecha de emisión','28/12/2026',x.issuedOn,'date')+'<small class="full" id="code"></small>'+upload('documento',is?'Reemplazar PDF firmado · opcional':'Resolución firmada en PDF',x.pdf,!is)+'<div class="full"><button type="button" id="read">Sugerir extracto del PDF</button><p id="readHint">Lectura local de texto. Revisa la propuesta antes de publicar.</p></div>'+field('extracto','Extracto para el portal','Aprueba el plan de capacitación institucional para el año 2027.',x.summary,'area')+'<h3>Anexos y documentos de gestión</h3>'+flag('extras','Incluir o actualizar anexos',!!x.annex)+'<div class="fields" id="extras">'+upload('anexo','Anexo original',x.annex,!x.annex)+upload('conjunto','Copia conjunta de consulta · opcional',x.bundle)+(!x.annex?flag('gestion','Registrar también el anexo como instrumento de gestión')+'<div class="fields" id="gestion">'+instrument()+'</div>':'')+'</div>';
+ if(tab==='gestion')h='<h3>Documento y vigencia</h3>'+upload('documento',is?'Reemplazar PDF · opcional':'Instrumento en PDF',x.pdf,!is)+field('anio','Año de emisión','2026',x.year||new Date().getFullYear(),'number')+pick('aprueba','Resolución aprobatoria',acts,x.approval,'Sin vínculo')+instrument()+flag('archivado','Mostrar en versiones anteriores',x.archived);
+ if(tab==='cargo')h='<h3>Persona</h3>'+(!is?pick('persona','Perfil',db.directorio.personas.map(v=>[v.id,v.name]),'','Crear una persona',true):'')+field('nombre','Nombres y apellidos','María Torres García',p.name,'text',true)+field('perfil','Reseña profesional','Especialista en administración y gestión de proyectos.',p.summary,'area')+upload('foto','Fotografía PNG · opcional',p.photo)+'<h3>Cargo y designación</h3>'+field('cargo','Denominación del cargo','Jefa de la Oficina de Planeamiento',x.title)+field('unidad','Unidad orgánica','Oficina de Planeamiento',x.office)+pick('grupo','Grupo',['Alta dirección','Asesoramiento','Apoyo','Órganos de línea'],x.group)+field('orden','Orden en el directorio','23',x.orden||Math.max(...entries.map(v=>v.x.orden))+1,'number')+field('correo','Correo institucional','oficina@ejemplo.org',x.email,'email')+field('fecha','Vigente desde','15/01/2027',x.effectiveOn,'date')+flag('temporal','Designación temporal (DT)',x.temporary)+pick('norma','Resolución de designación',acts,x.designation?.code,'Otro sustento documental')+'<div id="article">'+field('articulo','Artículo','2',x.designation?.article,'number')+'</div><div id="other">'+field('sustento','Sustento','Partida Registral N.° 12345678',x.designation?.label)+'</div>'+field('funciones','Funciones del cargo','coordina el seguimiento de los proyectos institucionales.',x.responsibilities,'area')+'<small class="full">El nombre, la foto y la reseña se aplican a todos los cargos de la persona.</small>';
+ if(tab==='portal')h='<h3>'+esc(a.title)+'</h3>'+field('contenido','Texto público','Altum Lumen brinda servicios de formación y consultoría.',a.summary,'area')+(x.id==='estructura'?pick('rof','Resolución que aprueba el ROF',acts,db.portal.rof):'');
+ view.innerHTML='<div class="between"><h1>'+(is?'Editar ':tab==='acto'?'Nueva ':'Nuevo ')+nouns[tab]+'</h1><button id="back">Volver al listado</button></div><form class="panel" id="editor"><div class="fields">'+h+'</div><div class="actions"><button type="button" id="cancel">Cancelar</button><button class="primary">Vista previa →</button></div></form>';
+ const form=$('#editor'),c=form.elements;
+ $('#back').onclick=$('#cancel').onclick=()=>show(tab);
+ const toggle=(id,on)=>{const box=$('#'+id);if(!box)return;box.hidden=!on;box.querySelectorAll('input,textarea,select').forEach(i=>i.disabled=!on)};
+ function sync(){
+  if(tab==='acto'){toggle('extras',c.extras.checked);toggle('gestion',c.extras.checked&&c.gestion?.checked);$('#code').textContent=offices_[c.organo.value][1]+' N.° '+c.numero.value.padStart(5,'0')+'-'+(c.fecha.value.slice(0,4)||'AAAA')+'-AL/'+c.organo.value}
+  if(tab==='cargo'){toggle('article',!!c.norma.value);toggle('other',!c.norma.value)}
+ }
+ if(tab==='acto'){
+  if(is){c.numero.readOnly=true;[...c.organo.options].forEach(o=>o.disabled=!o.selected)}
+  $('#read').onclick=task(()=>suggest(form));
+ }
+ if(tab==='cargo'&&!is)c.persona.onchange=()=>{const person=db.directorio.personas.find(p=>p.id===c.persona.value);c.nombre.value=person?.name||'';c.perfil.value=person?.summary||'';c.foto.value=''};
+ form.oninput=()=>{dirty=true;sync()};form.onchange=sync;sync();
+ form.onsubmit=task(async()=>{
+  const q={tipo:tab,id:x.id||x.pdf||'',persona:p.id||''},files={};let size=0;
+  for(const el of c){
+   if(!el.name||el.disabled)continue;
+   if(el.type==='file'){
+    const file=el.files[0];if(!file)continue;
+    size+=file.size;ok_(size<=12582912,'El conjunto de archivos supera los 12 MB.');
+    const b64=await read64(file);ok_(b64.startsWith(el.name==='foto'?'iVBORw0KGgo':'JVBERi0'),'Comprueba el formato del archivo.');
+    files[el.name]=b64;
+   }else q[el.name]=el.type==='checkbox'?el.checked:el.value;
+  }
+  const result=change_(db,q,files);draft={q,files,result};preview();
+ });
+ window.scrollTo(0,0);
+}
+
+const endpoint='https://script.google.com/macros/s/AKfycbxRAmA2yrhy3l6e98ciiNfVX6y4I995MdNWKwgV8DWPt60Ti0H3UL0rybOfTUT18nZwzw/exec',salts={"OIII":"9ztsvOoks0_fFFajx8Pr2yahbOc","MAESTRO":"gse4sK9ObI1YW5y0D8XxBuvfNeM"};
+let ticket='',sessionAtLogin='',timer;
+const gate=$('#access'),notice=$('#loginMessage'),form=$('#sigepLogin');
+const sgd=()=>sessionStorage.getItem('sgd_portal_token')||'';
+function hidePanel(){
+ clearTimeout(monitor);clearTimeout(timer);ticket='';sessionAtLogin='';dirty=false;draft=null;state=null;db=null;entries=[];menu.replaceChildren();view.replaceChildren();modal.close();modal.replaceChildren();$('main').hidden=true;gate.hidden=false;$('#leave').hidden=true;$('#mode').textContent='Acceso privado';form.reset();
+}
+async function request(action,args,extra={}){
+ const session=sgd();
+ if(!session||(action!=='login'&&sessionAtLogin!==session)){hidePanel();notice.textContent='Abre SIGEP desde la cabecera del SGD con una sesión válida.';throw Error('Inicia sesión en el SGD.')}
+ const res=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({protocol:'sigep-2',action,args,sgd:session,ticket,...extra})});
+ if(!res.ok||!res.headers.get('content-type')?.includes('application/json'))throw Error('No se obtuvo respuesta del servicio. Vuelve a intentarlo.');
+ const response=await res.json();
+ if(response.denied){
+  hidePanel();notice.textContent=response.wait?'Espera diez minutos antes de volver a intentarlo.':'Comprueba tu usuario y clave de SIGEP y que tu sesión del SGD siga activa.';
+  throw Error(notice.textContent);
+ }
+ if(!response.ok)throw Error(response.error||'No se completó la operación.');
+ if(action!=='login'&&(!ticket||sessionAtLogin!==sgd()))throw Error('Sesión cerrada.');
+ return response.data;
+}
+const rpc=(action,...args)=>request(action,args);
+async function derive(password,salt){
+ const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:600000,hash:'SHA-256'},key,256);
+ return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
+}
+function startGate(){
+ hidePanel();
+ if(!sgd())notice.textContent='Primero inicia sesión en el SGD y pulsa SIGEP en la cabecera.';
+ form.onsubmit=async e=>{
+  e.preventDefault();const user=form.elements.account.value.trim().toUpperCase(),pw=form.elements.password;
+  if(!['OIII','MAESTRO'].includes(user)){notice.textContent='Usa el usuario asignado de SIGEP.';return}
+  const button=form.querySelector('button');button.disabled=true;notice.textContent='Verificando el acceso…';
+  try{
+   const proof=await derive(pw.value,salts[user]);pw.value='';
+   const stamp=sgd(),t=await request('login',[],{user,proof});
+   if(!t||stamp!==sgd())throw Error('Vuelve a ingresar.');
+   sessionAtLogin=stamp;ticket=t;notice.textContent='';gate.hidden=true;$('main').hidden=false;$('#leave').hidden=false;$('#mode').textContent='Cargando…';view.textContent='Cargando el catálogo…';tab='acto';
+   timer=setTimeout(()=>{hidePanel();notice.textContent='Sesión finalizada. Ingresa nuevamente.'},3600000);
+   await init();
+  }catch(err){notice.textContent=message(err)}finally{pw.value='';button.disabled=false}
+ };
+ $('#leave').onclick=()=>{if(dirty&&!confirm('¿Cerrar SIGEP y descartar los cambios pendientes?'))return;request('logout',[]).catch(()=>{});hidePanel();notice.textContent='Sesión de SIGEP cerrada. El SGD sigue abierto.'};
+ addEventListener('pagehide',()=>{hidePanel()});
+ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+}
+
+titles.trash='Papelera';paths.trash='M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7';
+const managed=k=>['acto','gestion'].includes(k);
+function manage(a){
+ const x=a.x,refs=links_(db,x),key=identity_(x);
+ const choices=[['edit','Editar información y reemplazar PDF'],...(tab==='acto'?[['number',actions_.number],...(x.annex?[['annex','Quitar anexo y copia conjunta']]:[])]:[]),x.archived?['activate',actions_.activate]:['archive',actions_.archive],...(!x.replacedBy?[['replace','Sustituir por otra publicación']]:[]),['versions','Historial de versiones'],['withdraw','Retirar a la papelera'],['erase','Eliminar de la versión activa']];
+ modal.innerHTML='<div class="between"><h2 id="dlgTitle">Administrar publicación</h2><button id="close">Cerrar</button></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.archived?'Histórico':'Publicado')+'</p><p>'+assets_(x).map((f,i)=>'<a rel="noopener" href="'+root+esc(f)+'">'+['PDF principal','Anexo','Copia conjunta'][i]+'</a>').join(' · ')+'</p><p class="notice">'+(refs.length?'Vínculos protegidos · '+esc(refs.join(' · ')):'No se detectaron vínculos que impidan el retiro.')+'</p><div class="ops">'+choices.map(([op,t])=>'<button data-op="'+op+'" '+(refs.length&&['annex','withdraw','erase','number'].includes(op)?'disabled title="Resuelve los vínculos protegidos"':'')+'>'+t+'</button>').join('')+'</div>';
+ modal.showModal();modal.scrollTop=0;$('#close').onclick=()=>modal.close();
+ modal.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{
+  modal.close();const op=b.dataset.op;
+  if(op==='edit')return edit(a);
+  if(op==='versions')return versions(key,a);
+  operation({op,tipo:tab,id:key},x);
+ });
+}
+function versions(key,a){
+ const rows=(state.events||[]).filter(e=>e.key===key||e.newKey===key);
+ modal.innerHTML='<div class="between"><h2 id="dlgTitle">Historial de versiones</h2><button id="close">Cerrar</button></div><h3>'+esc(a.title)+'</h3>'+rows.map(e=>'<article><strong>'+esc(actions_[e.op]||'Publicación o edición')+'</strong><p>'+esc(new Date(e.time).toLocaleString('es-PE'))+'</p>'+(e.result?'<a rel="noopener" href="https://github.com/altumlumen-design/Altum-Lumen-S.A.C./compare/'+esc(e.base)+'...'+esc(e.result)+'">Ver cambios</a>':'')+'</article>').join('')+'<p>El historial del panel comienza en SIGEP 1.1. Consulta versiones anteriores en GitHub.</p><p>'+[docPage_(a.x),...assets_(a.x)].map(f=>'<a rel="noopener" href="https://github.com/altumlumen-design/Altum-Lumen-S.A.C./commits/main/'+esc(f)+'">'+esc(f.split('/').pop())+'</a>').join('<br>')+'</p>';
+ modal.showModal();$('#close').onclick=()=>modal.close();
+}
+function bin(){
+ const rows=state.trash||[];
+ view.innerHTML='<div class="between"><h1>Papelera</h1><button id="refresh">Actualizar</button></div><div class="notice">Solo se pueden restaurar publicaciones retiradas. Las eliminadas quedan fuera de esta lista. El historial de GitHub sigue siendo público.</div><div class="panel">'+(rows.map((e,i)=>'<article class="row"><div class="spacer"><h3>'+esc(e.title)+'</h3><small>'+esc(new Date(e.time).toLocaleString('es-PE'))+'</small></div><button data-restore="'+i+'">Restaurar</button></article>').join('')||'<p class="empty">No hay publicaciones retiradas.</p>')+'</div>';
+ $('#refresh').onclick=()=>init();
+ view.querySelectorAll('[data-restore]').forEach(b=>b.onclick=task(async()=>{
+  const e=rows[b.dataset.restore],old=demo?e.old:await rpc('verRetiro',e.id);
+  operation({op:'restore',tipo:e.tipo,id:e.key,restores:e.id},old.record,old);
+ }));
+}
+function operation(q,x,old){
+ const label=actions_[q.op],phrase=label.toUpperCase(),danger=['erase','withdraw','annex','number'].includes(q.op);
+ const options=list_(db,q.tipo).filter(a=>!a.archived&&identity_(a)!==q.id).map(a=>[identity_(a),a.title]);
+ modal.innerHTML='<div class="between"><h2 id="dlgTitle">'+label+'</h2><button id="close">Cancelar</button></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.summary||x.description)+'</p><p class="notice">Confirma que esta es la ficha correcta. '+(demo?'Estás en el simulador.':'El cambio se aplicará al portal público.')+'</p><div class="fields">'+(q.op==='number'?field('number','Nuevo número correlativo','00029','','text',true):q.op==='replace'?pick('next','Publicación sustituta',options,'','Selecciona una publicación ya registrada',true):'')+'</div><div id="effect"></div><div id="approval" hidden><label class="check"><input type="checkbox" id="accept">He revisado el alcance del cambio y lo autorizo.</label>'+(danger?'<label>Escribe <strong>'+phrase+'</strong> para confirmar<input id="phrase" autocomplete="off"></label>':'')+'<div class="actions"><button id="apply" class="primary" disabled>'+(demo?'Simular · ':'Confirmar · ')+label+'</button></div></div><p id="problem" role="alert" style="color:#a41028"></p>';
+ modal.showModal();modal.scrollTop=0;$('#close').onclick=()=>modal.close();
+ const select=modal.querySelector('select,input[name=number]');
+ let result;
+ function update(){
+  $('#approval').hidden=true;$('#accept').checked=false;$('#apply').disabled=true;if(danger)$('#phrase').value='';
+  if(select)q[select.name]=select.value;
+  try{
+   result=transition_(db,q,old);q.target=result.before;
+   $('#effect').innerHTML='<article>'+result.details.map(t=>'<p>'+esc(t)+'</p>').join('')+result.removed.map(t=>'<small>Sale del portal · '+esc(t)+'</small><br>').join('')+'<p>Destino · '+esc(result.page)+'</p></article>';$('#approval').hidden=false;
+  }catch(e){result=null;$('#effect').textContent=message(e)}
+ }
+ if(select)select.oninput=update;update();
+ const ready=()=>$('#accept').checked&&(!danger||$('#phrase').value.trim()===phrase)&&!!result&&(state.connected||demo);
+ $('#approval').oninput=()=>$('#apply').disabled=!ready();
+ $('#apply').onclick=task(async()=>{
+  if(!ready())return;
+  $('#problem').textContent='Procesando…';$('#close').disabled=true;
+  try{
+   const job=demo?{id:String(Date.now()),title:result.title,time:Date.now(),key:q.id,newKey:result.newKey,tipo:q.tipo,op:q.op,state:'simulado',page:result.page}:await rpc('publicar',{...q,phrase,confirmado:true},{},state.base);
+   if(demo){
+    if(q.op==='withdraw')(state.trash||=[]).unshift({...job,old:{record:x,index:result.index}});
+    if(old)state.trash=state.trash.filter(r=>r.id!==q.restores);
+    (state.events||=[]).unshift(job);state.data=db=result.data;
+   }
+   state.history.unshift(job);modal.close();show('historial');if(!demo)watch(job.id);
+  }finally{if($('#close'))$('#close').disabled=false}
+ });
+}
+
+function read64(f){return new Promise((yes,no)=>{const r=new FileReader();r.onload=()=>yes(r.result.split(',')[1]);r.onerror=()=>no(Error('No se pudo leer el archivo.'));r.readAsDataURL(f)})}
+let pdfModule;
+async function pdfLib(){
+ if(pdfModule)return pdfModule;
+ async function verified(file,hash){
+  const data=await (await fetch('https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/build/'+file,{credentials:'omit',referrerPolicy:'no-referrer'})).arrayBuffer();
+  const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',data))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  ok_(digest===hash,'No se pudo comprobar el lector de PDF.');
+  return URL.createObjectURL(new Blob([data],{type:'text/javascript'}));
+ }
+ const [lib,worker]=await Promise.all([verified('pdf.min.mjs','2221020ea508479dcc1221f36f2731656339230097c69ba1f78802832c0ad685'),verified('pdf.worker.min.mjs','51a2fd1ea47f1a9b0814e65e0c336c739c54957795ee774e8f93cb81e8028dd1')]);
+ const pdf=await import(lib);pdf.GlobalWorkerOptions.workerSrc=worker;pdfModule=pdf;return pdf;
+}
+async function suggest(form){
+ const f=form.elements.documento.files[0],out=$('#readHint'),box=form.elements.extracto;
+ ok_(f&&f.size<=12582912,'Selecciona un PDF con texto de hasta 12 MB.');
+ out.textContent='Leyendo el documento en este dispositivo…';
+ let doc;
+ try{
+  const pdf=await pdfLib();
+  doc=await pdf.getDocument({data:await f.arrayBuffer(),isEvalSupported:false,disableFontFace:true,useSystemFonts:false}).promise;
+  let s='';for(let i=1;i<=Math.min(10,doc.numPages);i++)s+=' '+(await (await doc.getPage(i)).getTextContent()).items.map(i=>i.str).join(' ');
+  s=s.replace(/\s+/g,' ').replace(/^.*?se resuelve\s*[:.]/i,'');
+  const match=s.match(/art[ií]culo\s+(?:primero|[uú]nico|1(?:[.°º]+)?)\s*[:.–-]*\s*(.{25,1200}?)(?=art[ií]culo\s+(?:segundo|2)|reg[ií]strese|comun[ií]quese|$)/i);
+  if(!match){out.textContent='No se distinguió el primer artículo. Si el archivo es una imagen o tiene otro formato, escribe el extracto.';return}
+  const t=match[1].replace(/\s+(?:[A-ZÁÉÍÓÚÑ ]{3,90}\s+)?[“"]Año de.*$/i,'').replace(/\s+(?:Esta es una copia auténtica|Código de verificación|Página \d+ de \d+).*$/i,'').trim().replace(/\s+([.,])/g,'$1').replace(/^aprobar\b/i,'Aprueba').replace(/^designar\b/i,'Designa').replace(/^autorizar\b/i,'Autoriza');
+  if(!box.value||confirm('¿Sustituir el extracto actual por la sugerencia?')){box.value=t;dirty=true}
+  out.textContent='Propuesta basada en el primer artículo. Verifica el sentido, los nombres y las fechas.';
+ }catch(e){out.textContent='No fue posible extraer texto. Puedes escribir el resumen manualmente.'}
+ finally{if(doc)await doc.destroy()}
+}
+function preview(){
+ const {result:x,q,files}=draft;
+ modal.innerHTML='<div class="between"><h2 id="dlgTitle">Vista previa</h2><button id="close">Volver</button></div><article><div class="eyebrow">'+esc(titles[tab])+'</div><h2>'+esc(x.title)+'</h2><p>'+esc(x.summary)+'</p>'+x.details.map(t=>'<p>'+esc(t)+'</p>').join('')+'</article><small>Destino · '+esc(x.page)+'</small><div>'+Object.keys(x.writes).map(path=>'<p>Archivo · '+esc(path.split('/').pop())+'</p>').join('')+'</div><label class="check"><input type="checkbox" id="accept">He revisado los datos, los archivos y las firmas que correspondan. Autorizo su publicación en el repositorio público.</label><p id="problem" role="alert" style="color:#a41028"></p><div class="actions"><button id="return">Corregir</button><button id="send" class="primary" disabled>'+(demo?'Simular publicación':state.connected?'Publicar':'Conexión pendiente')+'</button></div>';
+ modal.showModal();modal.scrollTop=0;
+ $('#close').onclick=$('#return').onclick=()=>modal.close();
+ $('#accept').onchange=()=>$('#send').disabled=!$('#accept').checked||(!state.connected&&!demo);
+ $('#send').onclick=task(async()=>{
+  ok_($('#accept').checked,'Confirma la revisión.');
+  $('#problem').textContent=demo?'':'Enviando a GitHub. Mantén abierta esta ventana…';
+  const job=demo?{id:String(Date.now()),title:x.title,state:'simulado',time:Date.now(),page:x.page}:await rpc('publicar',{...q,confirmado:true},files,state.base);
+  if(demo){db=x.data;state.data=db}
+  state.history.unshift(job);modal.close();dirty=false;show('historial');if(!demo)watch(job.id);
+ });
+}
+function historyView(){
+ view.innerHTML='<div class="between"><h1>Historial</h1><button id="refresh">Actualizar</button></div><div class="notice">Mantén abierto SIGEP durante la comprobación. Si cierras la ventana, vuelve a abrir el panel para reanudarla.</div><div class="panel">'+(state.history.map(j=>'<article class="row"><div class="spacer"><h3>'+esc(j.title)+'</h3><p>'+esc(new Date(j.time).toLocaleString('es-PE'))+'</p><p>'+esc(({revisando:'GitHub está generando y comprobando las páginas.',desplegando:'Se actualizó el repositorio. Falta verificar la página y los archivos.',publicado:'Disponibilidad pública comprobada.',conflicto:'Hubo otra modificación. Actualiza y vuelve a revisar los datos.','sin validar':'Se superó el plazo de validación. El portal conserva su versión anterior.',simulado:'Práctica local sin envío a GitHub.'})[j.state])+'</p>'+(j.state==='publicado'?'<a rel="noopener" href="'+root+esc(j.page)+'">Abrir publicación ↗</a>':'')+'</div><span class="tag '+(j.state!=='publicado'?'warn':'')+'">'+esc(j.state)+'</span></article>').join('')||'<div class="empty">Aquí aparecerán las publicaciones realizadas desde SIGEP.</div>')+'</div><p><small>En GitHub se conserva el historial completo de versiones. Aquí se muestran las últimas operaciones del panel.</small></p>';
+ $('#refresh').onclick=()=>init();
+}
+function watch(id,step=0){
+ clearTimeout(monitor);
+ monitor=setTimeout(async()=>{try{
+  const j=await rpc('revisar',id);
+  state.history=state.history.map(a=>a.id===id?j:a);
+  if(tab==='historial')historyView();
+  if(['revisando','desplegando'].includes(j.state)&&step<65)watch(id,step+1);
+  else if(!dirty){await init();tell('Resultado · '+j.state)}
+  else tell('Resultado · '+j.state+'. Actualiza el catálogo al terminar.');
+ }catch(e){tell(message(e)+' Consulta Historial y pulsa Actualizar.',true)}},step===0?2000:12000);
+}
+
+startGate();
+</script></body></html>
