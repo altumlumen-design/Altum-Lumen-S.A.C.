@@ -229,7 +229,7 @@ function documentPage(item, isAct) {
     <div class="document-extract">${isAct ? `
       <p class="record-office">${escape(item.office)}</p>` : ''}
       <h2 id="extract-title">Extracto</h2>
-      <p>${escape(description)}</p>${isAct ? `
+      <p>${escape(description)}</p>${!isAct && item.approval ? `<p><a class="text-link" href="../../${actPath(byCode.get(item.approval))}">${escape(byCode.get(item.approval).title)}</a></p>` : ''}${isAct ? `
       <p class="document-issued">Fecha de emisión · ${time(item.issuedOn)}</p>` : ''}
     </div>
     <section class="role-designation document-files" aria-labelledby="files-title">
@@ -257,7 +257,10 @@ function documentPage(item, isAct) {
 
 function legalPages() {
   const title = 'Documentos legales';
-  for (const x of gestion) assert(x.title && x.description && Number.isInteger(x.year), "Instrumento incompleto");
+  for (const x of gestion) {
+    assert(x.title && x.description && Number.isInteger(x.year), "Instrumento incompleto");
+    if (x.approval) assert(byCode.has(x.approval), "Resolución aprobatoria inexistente");
+  }
   assert(new Set(gestion.map(x=>x.pdf)).size===gestion.length, "Instrumento duplicado");
   const currentManagement = gestion.filter(item => !item.archived);
   const pastManagement = gestion.filter(item => item.archived);
