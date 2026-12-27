@@ -15,7 +15,7 @@ form,.pad{padding:25px}.fields{display:grid;grid-template-columns:repeat(2,minma
 .ops{display:grid;gap:8px;margin-top:15px}.ops button{justify-content:flex-start}.ops button:disabled{cursor:not-allowed}.ops [data-op=erase],.ops [data-op=withdraw]{color:#a41028}#apply{margin-top:15px}#effect{margin:12px 0}#effect small{display:inline-block}#effect article{padding:0}nav button[data-nav=trash]{order:1}@media(max-width:650px){nav button[data-nav=trash]{grid-column:1/-1;flex-direction:row}.row .actions{gap:0}.row .actions button{min-height:42px}}@media(min-width:651px) and (max-width:970px){nav{flex-wrap:wrap}}
 header{flex-wrap:wrap}#access{max-width:500px;padding:30px 14px;margin:5vh auto}#access label{display:block;margin:20px 0;font-weight:600}#access input{margin-top:6px}#access button{width:100%}#access h1{font-size:27px;margin-top:8px}#loginMessage{color:#9c102d}#mode{display:none}@media(max-width:650px){#access{margin:0 auto}header .button,header button{padding:8px;font-size:12px}} </style></head><body>
 <header><img src="https://altumlumen-design.github.io/Altum-Lumen-S.A.C./logo-1.png" alt="Altum Lumen"><strong>SIGEP<small>Gestión del portal institucional</small></strong><div class="spacer"></div><span class="tag" id="mode">Cargando…</span><a class="button outer" href="https://altumlumen-design.github.io/Altum-Lumen-S.A.C./transparencia.html" rel="noopener">Ver portal ↗</a><button id="leave" hidden>Cerrar SIGEP</button><a class="button" target="_self" href="../sgd.html">Volver al SGD</a></header>
-<section id="access"><form class="panel" id="sigepLogin"><div class="eyebrow">Altum Lumen · SIGEP</div><h1>Acceso al portal institucional</h1><p>Usa las credenciales de SIGEP asignadas a tu perfil del SGD.</p><label>Usuario de SIGEP<input name="account" required autocomplete="username" placeholder="Ej. OIII" maxlength="30"></label><label>Contraseña de SIGEP<input type="password" name="password" required maxlength="160" autocomplete="current-password" placeholder="Ingresa tu clave de SIGEP"></label><button class="primary">Ingresar a SIGEP</button><p role="status" id="loginMessage"></p></form></section><main hidden><nav aria-label="Secciones" id="menu"></nav><section id="view"><div class="panel pad">Cargando el catálogo institucional…</div></section></main>
+<section id="access"><form class="panel" id="sigepLogin"><div class="eyebrow">Altum Lumen · SIGEP</div><h1>Acceso al portal institucional</h1><p>Usa las credenciales de SIGEP asignadas a tu perfil del SGD.</p><label>Usuario de SIGEP<input name="account" autocapitalize="none" spellcheck="false" required autocomplete="username" placeholder="Ej. imagen.institucional" maxlength="30"></label><label>Contraseña de SIGEP<input type="password" name="password" required maxlength="160" autocomplete="current-password" placeholder="Ingresa tu clave de SIGEP"></label><button class="primary">Ingresar a SIGEP</button><p role="status" id="loginMessage"></p></form></section><main hidden><nav aria-label="Secciones" id="menu"></nav><section id="view"><div class="panel pad">Cargando el catálogo institucional…</div></section></main>
 <div id="live" role="status" hidden></div><dialog id="modal" aria-labelledby="dlgTitle"></dialog>
 <script>
 // Reglas compartidas entre la vista previa y el servidor. Ninguna ruta proviene del navegador.
@@ -278,7 +278,7 @@ function hidePanel(){
 }
 async function request(action,args,extra={}){
  const session=sgd();
- if(!session||(action!=='login'&&sessionAtLogin!==session)){hidePanel();notice.textContent='Abre SIGEP desde la cabecera del SGD con una sesión válida.';throw Error('Inicia sesión en el SGD.')}
+ if(!session||(action!=='login'&&sessionAtLogin!==session)){hidePanel();notice.textContent='Abre SIGEP desde Accesos institucionales del SGD con una sesión válida.';throw Error('Inicia sesión en el SGD.')}
  const res=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({protocol:'sigep-2',action,args,sgd:session,ticket,...extra})});
  if(!res.ok||!res.headers.get('content-type')?.includes('application/json'))throw Error('No se obtuvo respuesta del servicio. Vuelve a intentarlo.');
  const response=await res.json();
@@ -298,14 +298,14 @@ async function derive(password,salt){
 }
 function startGate(){
  hidePanel();
- if(!sgd())notice.textContent='Primero inicia sesión en el SGD y pulsa SIGEP en la cabecera.';
+ if(!sgd())notice.textContent='Primero inicia sesión en el SGD y pulsa SIGEP en Accesos institucionales.';
  form.onsubmit=async e=>{
   e.preventDefault();const user=form.elements.account.value.trim().toUpperCase(),pw=form.elements.password;
-  if(!['OIII','MAESTRO'].includes(user)){notice.textContent='Usa el usuario asignado de SIGEP.';return}
+  if(!['IMAGEN.INSTITUCIONAL','MAESTRO'].includes(user)){notice.textContent='Usa el usuario asignado de SIGEP.';return}
   const button=form.querySelector('button');button.disabled=true;notice.textContent='Verificando el acceso…';
   try{
-   const proof=await derive(pw.value,salts[user]);pw.value='';
-   const stamp=sgd(),t=await request('login',[],{user,proof});
+   const proof=await derive(pw.value,salts[user==="MAESTRO"?"MAESTRO":"OIII"]);pw.value='';
+   const stamp=sgd(),t=await request('login',[],{user:user==='MAESTRO'?user:'imagen.institucional',proof});
    if(!t||stamp!==sgd())throw Error('Vuelve a ingresar.');
    sessionAtLogin=stamp;ticket=t;notice.textContent='';gate.hidden=true;$('main').hidden=false;$('#leave').hidden=false;$('#mode').textContent='Cargando…';view.textContent='Cargando el catálogo…';tab='acto';
    timer=setTimeout(()=>{hidePanel();notice.textContent='Sesión finalizada. Ingresa nuevamente.'},3600000);
