@@ -1050,13 +1050,15 @@
       "title": "Reglamento de Organización y Funciones 2025",
       "year": 2025,
       "description": "Versión de consulta histórica.",
-      "pdf": "documentos/gestion/rof-2025.pdf"
+      "pdf": "documentos/gestion/rof-2025.pdf",
+      "archived": true
     },
     {
       "title": "Manual del Clasificador de Cargos 2025",
       "year": 2025,
       "description": "Versión de consulta histórica.",
-      "pdf": "documentos/gestion/manual-clasificador-cargos-2025.pdf"
+      "pdf": "documentos/gestion/manual-clasificador-cargos-2025.pdf",
+      "archived": true
     }
   ]
 }

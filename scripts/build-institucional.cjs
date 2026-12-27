@@ -70,7 +70,7 @@ for (const record of actos) {
   assert(record.title && record.type && record.office && record.summary, `Ficha incompleta: ${record.id}`);
   verifyPdf(record.pdf);
   if (record.bundle || record.annex) {
-    verifyPdf(record.bundle);
+    if (record.bundle) verifyPdf(record.bundle);
     verifyPdf(record.annex);
   }
   verifyDate(record.issuedOn);
@@ -223,7 +223,7 @@ function documentPage(item, isAct) {
   const related = isAct ? relatedDesignations(item) : [];
   const documents = item.bundle
     ? pdfFile(item.bundle, 'Resolución y anexo', depth) + pdfFile(item.pdf, 'Resolución', depth) + pdfFile(item.annex, 'Anexo', depth)
-    : pdfFile(item.pdf, isAct ? item.type : item.title, depth);
+    : pdfFile(item.pdf, isAct ? item.type : item.title, depth) + (item.annex ? pdfFile(item.annex, 'Anexo', depth) : '');
   const main = masthead(item.title, '', crumbs) + `
   <article class="layout content-section document-detail" aria-labelledby="extract-title">
     <div class="document-extract">${isAct ? `
@@ -257,9 +257,10 @@ function documentPage(item, isAct) {
 
 function legalPages() {
   const title = 'Documentos legales';
-  const latestYear = Math.max(...gestion.map(item => item.year));
-  const currentManagement = gestion.filter(item => item.year === latestYear && !item.archived);
-  const pastManagement = gestion.filter(item => item.year !== latestYear || item.archived);
+  for (const x of gestion) assert(x.title && x.description && Number.isInteger(x.year), "Instrumento incompleto");
+  assert(new Set(gestion.map(x=>x.pdf)).size===gestion.length, "Instrumento duplicado");
+  const currentManagement = gestion.filter(item => !item.archived);
+  const pastManagement = gestion.filter(item => item.archived);
   const categories = [
     {
       title:managementTitle, description:'Organización, funciones y documentos vigentes.', href:documentPaths.management,

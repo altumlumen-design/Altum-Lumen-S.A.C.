@@ -1,3 +1,4 @@
+const info = require('../data/portal.json');
 const links = {
   home: './',
   about: 'informacion-institucional.html',
@@ -112,7 +113,7 @@ module.exports = function portalViews({icon, escape, masthead, breadcrumb, time,
     <div class="layout home-hero-inner">
       <div class="hero-copy">
         <h1>Excelencia que <span>transforma.</span></h1>
-        <p>Formación profesional, consultoría y servicios especializados para personas, empresas e instituciones.</p>
+        <p>${escape(info.portada)}</p>
       </div>
       <div class="quick-panel" aria-labelledby="quick-title">
         <h2 id="quick-title">Trámites en línea</h2>
@@ -143,15 +144,15 @@ module.exports = function portalViews({icon, escape, masthead, breadcrumb, time,
   <div class="layout content-section about-layout">
     <article class="prose about-story">
       <h2>Cómo trabajamos</h2>
-      <p>Altum Lumen articula capacidades consultivas, técnicas, operativas y formativas para atender a personas, empresas e instituciones públicas y privadas. Según el encargo, nuestro trabajo abarca el diagnóstico, el diseño, la ejecución y el seguimiento.</p>
-      <p>El planeamiento, la asistencia técnica, la supervisión y la cooperación institucional conectan nuestras líneas especializadas. Las alianzas y los convenios amplían su alcance.</p>
+      <p>${escape(info.trabajo)}</p>
+      <p>${escape(info.alianzas)}</p>
       <h2>Organización</h2>
-      <p>La Junta General de Accionistas y la Gerencia General conducen la sociedad. El organigrama y el Reglamento de Organización y Funciones detallan las dependencias y sus responsabilidades.</p>
-      <p>Según el ROF, con vigencia desde el 29 de noviembre de 2026, la Gerencia de Servicios Comerciales y Cooperación asesora a la Gerencia General y conduce la planificación comercial y la cooperación institucional. De ella depende la Subgerencia de Planeamiento, Desarrollo Corporativo y de Servicios, que tiene a su cargo la Unidad de Estrategia y Cooperación Interinstitucional. Los tres forman parte de Asesoramiento.</p>
-      <p>Las direcciones de línea conducen la prestación de los servicios y su gestión comercial operativa dentro de sus competencias.</p>
+      <p>${escape(info.organizacion)}</p>
+      <p>${escape(info.estructura)}</p>
+      <p>${escape(info.direcciones)}</p>
       <div class="related-links">
         <a class="text-link" href="${documentPaths.management}">Organigrama e instrumentos de gestión ${icon('arrow')}</a>
-        <a class="text-link" href="${actPath(byCode.get('00027-2026-AL/GG'))}">Resolución que aprueba el ROF ${icon('arrow')}</a>
+        <a class="text-link" href="${actPath(byCode.get(info.rof))}">Resolución que aprueba el ROF ${icon('arrow')}</a>
         <a class="text-link" href="${links.directory}">Equipo directivo ${icon('arrow')}</a>
       </div>
     </article>

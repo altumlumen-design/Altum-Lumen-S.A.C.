@@ -1,0 +1,20 @@
+name: SIGEP · Generar y comprobar
+on:
+  push:
+    branches: ['sigep/*']
+permissions:
+  contents: write
+jobs:
+  generar:
+    if: github.actor == github.repository_owner && startsWith(github.event.head_commit.message, 'SIGEP | ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          set -eu
+          node scripts/build-institucional.cjs
+          node scripts/build-institucional.cjs --check
+          git add -- '*.html' sitemap.txt sitemap.xml
+          git -c user.name='SIGEP' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty -m "SIGEP OK $GITHUB_SHA"
+          git push origin "HEAD:$GITHUB_REF"
