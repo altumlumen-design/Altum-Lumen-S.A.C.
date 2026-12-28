@@ -14,9 +14,33 @@ form,.pad{padding:25px}.fields{display:grid;grid-template-columns:repeat(2,minma
 @media(max-width:650px){header img{width:100px;height:42px}header{padding:8px 4%;gap:9px}header strong{font-size:17px}header small,.outer,.doc,.row .editText{display:none}header .tag{font-size:11px;padding:5px}.row{padding:14px;align-items:start}.row .actions{flex-direction:column}.tools{padding:13px;gap:9px}.tools label,.tools select{flex-basis:100%;width:100%}.fields{grid-template-columns:minmax(0,1fr);gap:16px}.between{gap:14px;margin-bottom:16px}.pages{padding:12px;margin:0}.pages .actions{gap:4px}.pages button{padding:7px}.pages small{font-size:12px}form,.pad,dialog{padding:17px}input,textarea,select{font-size:16px}.actions button{flex:1}form>.actions button{flex:auto}.row button{min-height:38px}h1{font-size:27px}p{font-size:14px}nav{gap:2px;display:grid;grid-template-columns:1fr 1fr 1fr}nav button{background:white;white-space:normal;flex-direction:column;text-align:center;gap:4px;font-size:12px;padding:9px 3px;border:1px solid var(--line)}}
 .ops{display:grid;gap:8px;margin-top:15px}.ops button{justify-content:flex-start}.ops button:disabled{cursor:not-allowed}.ops [data-op=erase],.ops [data-op=withdraw]{color:#a41028}#apply{margin-top:15px}#effect{margin:12px 0}#effect small{display:inline-block}#effect article{padding:0}nav button[data-nav=trash]{order:1}@media(max-width:650px){nav button[data-nav=trash]{grid-column:1/-1;flex-direction:row}.row .actions{gap:0}.row .actions button{min-height:42px}}@media(min-width:651px) and (max-width:970px){nav{flex-wrap:wrap}}
 header{flex-wrap:wrap}#access{max-width:500px;padding:30px 14px;margin:5vh auto}#access label{display:block;margin:20px 0;font-weight:600}#access input{margin-top:6px}#access button{width:100%}#access h1{font-size:27px;margin-top:8px}#loginMessage{color:#9c102d}#mode{display:none}@media(max-width:650px){#access{margin:0 auto}header .button,header button{padding:8px;font-size:12px}} </style></head><body>
-<header><img src="https://altumlumen-design.github.io/Altum-Lumen-S.A.C./logo-1.png" alt="Altum Lumen"><strong>SIGEP<small>Gestión del portal institucional</small></strong><div class="spacer"></div><span class="tag" id="mode">Cargando…</span><a class="button outer" href="https://altumlumen-design.github.io/Altum-Lumen-S.A.C./transparencia.html" rel="noopener">Ver portal ↗</a><button id="leave" hidden>Cerrar SIGEP</button><a class="button" target="_self" href="../sgd.html">Volver al SGD</a></header>
+<header><img src="https://altumlumen-design.github.io/Altum-Lumen-S.A.C./logo-1.png" alt="Altum Lumen"><strong>SIGEP<small>Gestión del portal institucional</small></strong><div class="spacer"></div><span class="tag" id="mode">Cargando…</span><a class="button outer" href="https://altumlumen-design.github.io/Altum-Lumen-S.A.C./transparencia.html" rel="noopener">Ver portal ↗</a><button type="button" id="guideLink" hidden>Manual de uso</button><button id="leave" hidden>Cerrar SIGEP</button><a class="button" target="_self" href="../sgd.html">Volver al SGD</a></header>
 <section id="access"><form class="panel" id="sigepLogin"><div class="eyebrow">Altum Lumen · SIGEP</div><h1>Acceso al portal institucional</h1><p>Usa las credenciales de SIGEP asignadas a tu perfil del SGD.</p><label>Usuario de SIGEP<input name="account" autocapitalize="none" spellcheck="false" required autocomplete="username" placeholder="Ej. imagen.informatica" maxlength="30"></label><label>Contraseña de SIGEP<input type="password" name="password" required maxlength="160" autocomplete="current-password" placeholder="Ingresa tu clave de SIGEP"></label><button class="primary">Ingresar a SIGEP</button><p role="status" id="loginMessage"></p></form></section><main hidden><nav aria-label="Secciones" id="menu"></nav><section id="view"><div class="panel pad">Cargando el catálogo institucional…</div></section></main>
 <div id="live" role="status" hidden></div><dialog id="modal" aria-labelledby="dlgTitle"></dialog>
+<dialog id="usageGuide" aria-labelledby="guideTitle">
+<style>
+#usageGuide{width:min(40rem,92vw);max-height:84vh;overflow:auto;padding:clamp(18px,4vw,32px);color:#142f41;border:1px solid #b8cbd5;border-radius:16px}
+#usageGuide::backdrop{background:#102f40aa}
+#usageGuide h2{margin:0;color:#103e59}#usageGuide h3{font-size:1.05rem;margin:1.2rem 0 .3rem}#usageGuide p{margin:.5rem 0}#usageGuide li{margin:.5rem 0}#usageGuide footer{position:sticky;bottom:-1px;background:white;padding:.8rem 0 .2rem;display:flex;gap:.5rem;flex-wrap:wrap}
+</style>
+<h2 id="guideTitle" tabindex="-1">Manual de uso de SIGEP</h2>
+<p id="guideIntro">¿Deseas consultar el manual antes de trabajar en el portal?</p>
+<article id="guideBody" hidden>
+<h3>Ingresar desde el SGD</h3>
+<p>Abre <b>Accesos institucionales → SIGEP</b> en la misma pestaña. La oficina usa <b>imagen.informatica</b> en ambos sistemas. Para el perfil maestro, ingresa al SGD con <b>maestro.sgd</b> y a SIGEP con <b>MAESTRO</b>.</p>
+<h3>Publicar una resolución</h3>
+<ol><li>En <b>Resoluciones</b>, busca primero el número y el año para comprobar si ya existe. Para crear una ficha, pulsa <b>Nueva resolución</b>.</li>
+<li>Copia el número, la fecha y el órgano emisor del documento firmado. Resume la decisión en una frase. Por ejemplo, si la resolución aprueba un calendario, puedes escribir «Aprueba el calendario académico del primer semestre».</li>
+<li>Selecciona el PDF firmado y los anexos que correspondan. Revisa la vista previa, en especial la fecha, el resumen y el archivo. Usa <b>Corregir</b> si encuentras un error.</li>
+<li>Confirma la publicación una sola vez. Consulta <b>Historial</b> para seguir el proceso. Cuando termine, abre la ficha pública y comprueba el PDF. Si se interrumpe la conexión, revisa primero el historial antes de repetir el envío.</li></ol>
+<h3>Actualizar otras secciones</h3>
+<p><b>Gestión</b> reúne los instrumentos de gestión. <b>Directorio</b> permite actualizar los datos del cargo, la persona, el correo y la resolución de nombramiento. <b>Páginas</b> permite editar los textos institucionales disponibles. Selecciona la ficha correspondiente, revisa los cambios y confirma la publicación.</p>
+<h3>Corregir, retirar o restaurar</h3>
+<p>Usa <b>Editar</b> para corregir una ficha. Para sustituir un PDF, archivar o retirar una publicación, abre el menú de tres puntos de esa ficha. Lee los vínculos y el efecto que muestra SIGEP antes de confirmar. Si una operación está bloqueada, revisa las referencias indicadas. Para recuperar una ficha disponible en <b>Papelera</b>, selecciona <b>Restaurar</b> y revisa el resultado.</p>
+<section id="guideMaster" hidden><h3>Administrar la conexión con GitHub</h3><p>En <b>Configuración</b>, pulsa <b>Verificar conexión</b> para consultar el estado. Usa <b>Renovar conexión</b> cuando necesites sustituir la credencial. Introduce la nueva credencial limitada al repositorio institucional y confirma. SIGEP la valida antes de guardarla.</p></section>
+<h3>Terminar la sesión</h3>
+<p><b>Cerrar SIGEP</b> finaliza tu acceso al módulo. El SGD sigue abierto. Si usas un equipo compartido, vuelve al SGD y cierra también esa sesión.</p>
+</article><footer><button type="button" id="readGuide" class="primary">Ver manual</button><button type="button" id="dismissGuide">Cerrar</button></footer></dialog>
 <script>
 // Reglas compartidas entre la vista previa y el servidor. Ninguna ruta proviene del navegador.
 const offices_ = {
@@ -273,7 +297,19 @@ const endpoint='https://script.google.com/macros/s/AKfycbxRAmA2yrhy3l6e98ciiNfVX
 let ticket='',sessionAtLogin='',timer;
 const gate=$('#access'),notice=$('#loginMessage'),form=$('#sigepLogin');
 const sgd=()=>sessionStorage.getItem('sgd_portal_token')||'';
+function openGuide(full){
+ const guide=$('#usageGuide');
+ $('#guideIntro').hidden=full;
+ $('#guideBody').hidden=!full;
+ $('#readGuide').hidden=full;
+ $('#guideMaster').hidden=state?.canConfigure!==true;
+ if(!guide.open)guide.showModal();
+ guide.scrollTop=0;
+ if(full)$('#guideTitle').focus();
+}
 function hidePanel(){
+ $('#guideLink').hidden=true;
+ $('#usageGuide').close();
  clearTimeout(monitor);clearTimeout(timer);ticket='';sessionAtLogin='';dirty=false;draft=null;state=null;db=null;entries=[];menu.replaceChildren();view.replaceChildren();modal.close();modal.replaceChildren();$('main').hidden=true;gate.hidden=false;$('#leave').hidden=true;$('#mode').textContent='Acceso privado';form.reset();
 }
 async function request(action,args,extra={}){
@@ -297,6 +333,9 @@ async function derive(password,salt){
  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
 }
 function startGate(){
+ $('#guideLink').onclick=()=>openGuide(true);
+ $('#readGuide').onclick=()=>openGuide(true);
+ $('#dismissGuide').onclick=()=>$('#usageGuide').close();
  hidePanel();
  if(!sgd())notice.textContent='Primero inicia sesión en el SGD y pulsa SIGEP en Accesos institucionales.';
  form.onsubmit=async e=>{
@@ -309,7 +348,9 @@ function startGate(){
    if(!t||stamp!==sgd())throw Error('Vuelve a ingresar.');
    sessionAtLogin=stamp;ticket=t;notice.textContent='';gate.hidden=true;$('main').hidden=false;$('#leave').hidden=false;$('#mode').textContent='Cargando…';view.textContent='Cargando el catálogo…';tab='acto';
    timer=setTimeout(()=>{hidePanel();notice.textContent='Sesión finalizada. Ingresa nuevamente.'},3600000);
+   $('#guideLink').hidden=false;openGuide(false);
    await init();
+   $('#guideMaster').hidden=state?.canConfigure!==true;
   }catch(err){notice.textContent=message(err)}finally{pw.value='';button.disabled=false}
  };
  $('#leave').onclick=()=>{if(dirty&&!confirm('¿Cerrar SIGEP y descartar los cambios pendientes?'))return;request('logout',[]).catch(()=>{});hidePanel();notice.textContent='Sesión de SIGEP cerrada. El SGD sigue abierto.'};
