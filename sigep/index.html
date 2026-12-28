@@ -178,7 +178,7 @@ const $=s=>document.querySelector(s),view=$('#view'),modal=$('#modal'),menu=$('#
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths={acto:'M6 3h9l4 4v14H5V3z M14 3v6h5M9 13h6m-6 4h4',gestion:'M3 6h7l2 2h9v12H3z M3 11h18',cargo:'M16 19v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M13 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4q6 3 0 6 M18 13q4 1 3 6',portal:'M3 4h18v16H3z M3 9h18 M9 9v11',historial:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2',config:'M4 6h8m5 0h3M4 12h2m5 0h9M4 18h8m5 0h3M12 4h5v4h-5zM6 10h5v4H6zM12 16h5v4h-5z',edit:'M4 20l1-5L17 3l4 4L9 19zM14 6l4 4',add:'M12 4v16M4 12h16',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',open:'M14 4h6v6M20 4L10 14M11 5H4v15h15v-7'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
-const titles={acto:'Resoluciones',gestion:'Gestión',cargo:'Directorio',portal:'Páginas',historial:'Historial'};
+const titles={acto:'Resoluciones',gestion:'Gestión',cargo:'Directorio',portal:'Páginas',historial:'Historial',config:'Configuración'};
 const nouns={acto:'resolución',gestion:'instrumento',cargo:'cargo',portal:'sección'};
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let state,db,tab='acto',entries=[],page=0,draft,dirty=false,busy=false,timeout,monitor;
@@ -198,10 +198,10 @@ function show(k){
  tab=k;dirty=false;page=0;draft=null;window.scrollTo(0,0);
  const {actos,gestion}=db.publicaciones,people=db.directorio.personas;
  const counts={acto:actos.length,gestion:gestion.length,cargo:people.reduce((s,p)=>s+p.roles.length,0)};
- menu.innerHTML='<small>Administración</small>'+Object.keys(titles).map(t=>'<button type="button" data-nav="'+t+'" '+(k===t?'class="selected" aria-current="page"':'')+'>'+icon(t)+titles[t]+'<span>'+(counts[t]||'')+'</span></button>').join('');
+ menu.innerHTML='<small>Administración</small>'+Object.keys(titles).filter(t=>t!=='config'||state.canConfigure===true).map(t=>'<button type="button" data-nav="'+t+'" '+(k===t?'class="selected" aria-current="page"':'')+'>'+icon(t)+titles[t]+'<span>'+(counts[t]||'')+'</span></button>').join('');
  menu.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.nav));
  if(k==='trash')return bin();
- 
+ if(k==='config')return state.canConfigure===true?settings():show('acto');
  if(k==='historial')return historyView();
  if(k==='acto')entries=[...actos].sort((a,b)=>b.issuedOn.localeCompare(a.issuedOn)||b.code.localeCompare(a.code)).map(x=>({x,title:x.title,summary:x.summary,meta:(x.archived?'Histórico · ':'')+x.office+' · '+fmt(x.issuedOn),filter:x.office,url:'actos/'+x.id+'.html'}));
  if(k==='gestion')entries=gestion.map(x=>({x,title:x.title,summary:x.description,meta:x.year+' · '+(x.archived?'Histórico':'Vigente'),filter:x.archived?'Histórico':'Vigente',url:x.pdf.replace(/\.pdf$/,'.html')}));
@@ -210,7 +210,7 @@ function show(k){
  const filters=[...new Set(entries.map(x=>x.filter).filter(Boolean))];
  const heading={acto:'Resoluciones',gestion:'Documentos de gestión',cargo:'Directorio institucional',portal:'Páginas del portal'}[k];
  view.innerHTML='<div class="between"><div><h1>'+heading+'</h1><p>'+({acto:'Consulta, corrige o publica un acto resolutivo.',gestion:'Administra instrumentos vigentes y versiones anteriores.',cargo:'Edita perfiles, cargos y designaciones.',portal:'Actualiza la portada y la sección Nosotros.'})[k]+'</p></div>'+(k==='portal'?'':'<button id="new" class="primary">'+icon('add')+(k==='acto'?'Nueva resolución':k==='cargo'?'Agregar cargo':'Nuevo instrumento')+'</button>')+'</div>'+
- (!state.connected?'<div class="notice">'+(demo?'Modo de práctica. Los cambios se simulan en esta ventana y se pierden al recargar.':'Puedes revisar y preparar fichas. Conecta GitHub en Configuración para publicar.')+'</div>':'')+
+ (!state.connected?'<div class="notice">'+(demo?'Modo de práctica. Los cambios se simulan en esta ventana y se pierden al recargar.':'Puedes revisar y preparar fichas. Solicita al maestro que revise la conexión para publicar.')+'</div>':'')+
  '<div class="panel"><div class="tools"><label>'+icon('search')+'<input id="find" type="search" aria-label="Buscar" placeholder="'+(k==='acto'?'Buscar por número, órgano o asunto':'Buscar en '+heading.toLowerCase())+'"></label>'+(filters.length?'<select id="filter" aria-label="Filtrar"><option value="">'+({acto:'Todos los órganos',gestion:'Todas las versiones',cargo:'Todos los grupos'})[k]+'</option>'+filters.map(x=>option(x,x)).join('')+'</select>':'')+'</div><div id="rows"></div></div>';
  if($('#new'))$('#new').onclick=()=>edit();$('#find').oninput=()=>{page=0;render()};if($('#filter'))$('#filter').onchange=$('#find').oninput;render();
 }
@@ -438,6 +438,19 @@ function watch(id,step=0){
   else tell('Resultado · '+j.state+'. Actualiza el catálogo al terminar.');
  }catch(e){tell(message(e)+' Consulta Historial y pulsa Actualizar.',true)}},step===0?2000:12000);
 }
-
+function settings(){
+ if(state?.canConfigure!==true)return;
+ view.innerHTML='<div class="between"><h1>Configuración</h1></div><section class="panel pad"><div class="eyebrow">Solo MAESTRO</div><h2>Conexión con GitHub</h2><p style="overflow-wrap:anywhere">altumlumen-design/Altum-Lumen-S.A.C.</p><p id="checkStatus" role="status">'+(state.connected?'Conexión activa. La verificación solo consulta el repositorio.':'Sin conexión.')+'</p><button type="button" id="checkRepo">Verificar conexión</button></section><section class="panel pad" style="margin-top:16px"><h2>'+(state.connected?'Renovar conexión':'Conectar GitHub')+'</h2><p>La credencial actual queda oculta. Solo reemplázala si es necesario.</p><form id="connect"><label>Nueva credencial de GitHub<input type="password" name="token" required autocomplete="off" spellcheck="false" placeholder="Credencial de acceso detallado"></label><p>Selecciona únicamente el repositorio institucional con lectura y escritura de contenido y lectura de metadatos.</p><button class="primary" type="submit">'+(state.connected?'Renovar conexión':'Conectar GitHub')+'</button></form></section>';
+ $('#checkRepo').onclick=task(async()=>{
+  const out=$('#checkStatus');out.textContent='Verificando…';
+  try{await rpc('comprobarConexion');out.textContent='Conexión verificada. Se pudo leer la rama principal sin modificar el portal.'}
+  catch(e){out.textContent=message(e)}
+ });
+ $('#connect').onsubmit=task(async e=>{
+  const field=e.target.elements.token,value=field.value.trim();field.value='';
+  if(!value||!confirm('¿Validar la nueva credencial y sustituir la conexión de SIGEP si es válida?'))return;
+  await rpc('conectar',value);await init();tell('Conexión actualizada.');
+ });
+}
 startGate();
 </script></body></html>
