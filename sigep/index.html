@@ -15,7 +15,7 @@ form,.pad{padding:25px}.fields{display:grid;grid-template-columns:repeat(2,minma
 .ops{display:grid;gap:8px;margin-top:15px}.ops button{justify-content:flex-start}.ops button:disabled{cursor:not-allowed}.ops [data-op=erase],.ops [data-op=withdraw]{color:#a41028}#apply{margin-top:15px}#effect{margin:12px 0}#effect small{display:inline-block}#effect article{padding:0}nav button[data-nav=trash]{order:1}@media(max-width:650px){nav button[data-nav=trash]{grid-column:1/-1;flex-direction:row}.row .actions{gap:0}.row .actions button{min-height:42px}}@media(min-width:651px) and (max-width:970px){nav{flex-wrap:wrap}}
 header{flex-wrap:wrap}#access{max-width:500px;padding:30px 14px;margin:5vh auto}#access label{display:block;margin:20px 0;font-weight:600}#access input{margin-top:6px}#access button{width:100%}#access h1{font-size:27px;margin-top:8px}#loginMessage{color:#9c102d}#mode{display:none}@media(max-width:650px){#access{margin:0 auto}header .button,header button{padding:8px;font-size:12px}} </style></head><body>
 <header><img src="https://altumlumen-design.github.io/Altum-Lumen-S.A.C./logo-1.png" alt="Altum Lumen"><strong>SIGEP<small>Gestión del portal institucional</small></strong><div class="spacer"></div><span class="tag" id="mode">Cargando…</span><a class="button outer" href="https://altumlumen-design.github.io/Altum-Lumen-S.A.C./transparencia.html" rel="noopener">Ver portal ↗</a><button type="button" id="guideLink" hidden>Manual de uso</button><button id="leave" hidden>Cerrar SIGEP</button><a class="button" target="_self" href="../sgd.html">Volver al SGD</a></header>
-<section id="access"><form class="panel" id="sigepLogin"><div class="eyebrow">Altum Lumen · SIGEP</div><h1>Acceso al portal institucional</h1><p>Usa las credenciales de SIGEP asignadas a tu perfil del SGD.</p><label>Usuario de SIGEP<input name="account" autocapitalize="none" spellcheck="false" required autocomplete="username" placeholder="Ej. imagen.informatica" maxlength="30"></label><label>Contraseña de SIGEP<input type="password" name="password" required maxlength="160" autocomplete="current-password" placeholder="Ingresa tu clave de SIGEP"></label><button class="primary">Ingresar a SIGEP</button><p role="status" id="loginMessage"></p></form></section><main hidden><nav aria-label="Secciones" id="menu"></nav><section id="view"><div class="panel pad">Cargando el catálogo institucional…</div></section></main>
+<section id="access"><form class="panel" id="sigepLogin"><div class="eyebrow">Altum Lumen · SIGEP</div><h1>Acceso al portal institucional</h1><p>Usa las credenciales de SIGEP asignadas a tu perfil del SGD.</p><label>Usuario de SIGEP<input name="account" autocapitalize="none" spellcheck="false" required autocomplete="username" placeholder="Ej. imagen.informatica" maxlength="30"></label><label>Contraseña de SIGEP<input type="password" name="password" required maxlength="160" autocomplete="current-password" placeholder="Ingresa tu clave de SIGEP"></label><button class="primary">Ingresar a SIGEP</button><p role="status" id="loginMessage"></p></form></section><div id="portals" hidden style="padding:12px;text-align:center;background:#e4edf3"><label>Portal <select style="width:auto;max-width:82%" id="site"><option value="institucional">Portal Institucional</option><option value="centro">Centro de Formación</option></select></label></div><main hidden><nav aria-label="Secciones" id="menu"></nav><section id="view"><div class="panel pad">Cargando el catálogo institucional…</div></section></main>
 <div id="live" role="status" hidden></div><dialog id="modal" aria-labelledby="dlgTitle"></dialog>
 <dialog id="usageGuide" aria-labelledby="guideTitle">
 <style>
@@ -28,7 +28,7 @@ header{flex-wrap:wrap}#access{max-width:500px;padding:30px 14px;margin:5vh auto}
 <article id="guideBody" hidden>
 <h3>Ingresar desde el SGD</h3>
 <p>Abre <b>Accesos institucionales → SIGEP</b> en la misma pestaña. La oficina usa <b>imagen.informatica</b> en ambos sistemas. Para el perfil maestro, ingresa al SGD con <b>maestro.sgd</b> y a SIGEP con <b>MAESTRO</b>.</p>
-<h3>Publicar una resolución</h3>
+<h3>Elegir el portal</h3><p>En el selector Portal elige Portal Institucional o Centro de Formación. En el Centro abre Actualidad académica, Documentos legales, Oferta académica, Docentes o Convenios. Pulsa Nueva ficha o Editar. Para reutilizar un PDF institucional, selecciona la resolución en Documentos legales. Comprueba el resumen y pulsa Revisar. Confirma el destino y consulta Ver página una vez que GitHub termine de actualizarla. Retirar quita la ficha de la página y conserva el archivo.</p><h3>Publicar una resolución</h3>
 <ol><li>En <b>Resoluciones</b>, busca primero el número y el año para comprobar si ya existe. Para crear una ficha, pulsa <b>Nueva resolución</b>.</li>
 <li>Copia el número, la fecha y el órgano emisor del documento firmado. Resume la decisión en una frase. Por ejemplo, si la resolución aprueba un calendario, puedes escribir «Aprueba el calendario académico del primer semestre».</li>
 <li>Selecciona el PDF firmado y los anexos que correspondan. Revisa la vista previa, en especial la fecha, el resumen y el archivo. Usa <b>Corregir</b> si encuentras un error.</li>
@@ -308,6 +308,8 @@ function openGuide(full){
  if(full)$('#guideTitle').focus();
 }
 function hidePanel(){
+ $('#portals').hidden=true;
+ $('#site').value='institucional';
  $('#guideLink').hidden=true;
  $('#usageGuide').close();
  clearTimeout(monitor);clearTimeout(timer);ticket='';sessionAtLogin='';dirty=false;draft=null;state=null;db=null;entries=[];menu.replaceChildren();view.replaceChildren();modal.close();modal.replaceChildren();$('main').hidden=true;gate.hidden=false;$('#leave').hidden=true;$('#mode').textContent='Acceso privado';form.reset();
@@ -333,6 +335,10 @@ async function derive(password,salt){
  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
 }
 function startGate(){
+ $('#site').onchange=e=>{
+  choosePortal(e.target.value);
+  e.target.value=tab==='centro'?'centro':'institucional';
+ };
  $('#guideLink').onclick=()=>openGuide(true);
  $('#readGuide').onclick=()=>openGuide(true);
  $('#dismissGuide').onclick=()=>$('#usageGuide').close();
@@ -350,12 +356,111 @@ function startGate(){
    timer=setTimeout(()=>{hidePanel();notice.textContent='Sesión finalizada. Ingresa nuevamente.'},3600000);
    $('#guideLink').hidden=false;openGuide(false);
    await init();
+   if(state&&ticket)$('#portals').hidden=false;
    $('#guideMaster').hidden=state?.canConfigure!==true;
   }catch(err){notice.textContent=message(err)}finally{pw.value='';button.disabled=false}
  };
  $('#leave').onclick=()=>{if(dirty&&!confirm('¿Cerrar SIGEP y descartar los cambios pendientes?'))return;request('logout',[]).catch(()=>{});hidePanel();notice.textContent='Sesión de SIGEP cerrada. El SGD sigue abierto.'};
  addEventListener('pagehide',()=>{hidePanel()});
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+}
+
+const centerRoot='https://altumlumen-design.github.io/Altum-Lumen-centro-formacion/';
+const centerSections={
+ publicaciones:['Actualidad académica','category','copy','link'],
+ normativa:['Documentos legales','date','copy'],
+ 'oferta-academica':['Oferta académica','level','hours','copy'],
+ docentes:['Docentes','role','areas','copy','tags','extra'],
+ convenios:['Convenios','link']
+};
+const centerFields={
+ title:['Título o nombre','Ej. Taller de gestión municipal'],
+ category:['Categoría','Ej. Novedades'],
+ copy:['Descripción','Resume el contenido en una frase.'],
+ date:['Fecha de emisión',''],
+ level:['Nivel','Ej. Aplicación práctica'],
+ hours:['Duración y créditos','Ej. 240 horas · 15 créditos'],
+ role:['Especialidad','Ej. Gestión Pública'],
+ areas:['Filtros del directorio','gestion derecho seguridad salud proyectos'],
+ tags:['Temas separados por |','Ej. Gestión Pública|Derecho'],
+ extra:['Experiencia','Ej. 8 años de docencia'],
+ link:['Enlace','Ej. https://www.ejemplo.org/actividad']
+};
+function choosePortal(which){
+ if(busy||!state)return;
+ if(dirty&&!confirm('¿Descartar los cambios y cambiar de portal?'))return;
+ dirty=false;
+ if(which==='centro')return centerList('publicaciones');
+ show('acto');
+}
+function centerNav(kind){
+ menu.innerHTML='<small>Centro de Formación</small>'+Object.entries(centerSections).map(([key,section])=>'<button type="button" data-section="'+key+'" class="'+(kind===key?'selected':'')+'">'+section[0]+'</button>').join('');
+ menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(busy||dirty&&!confirm('¿Descartar los cambios y cambiar de sección?'))return;
+  centerList(b.dataset.section);
+ });
+}
+async function centerList(kind,notice=''){
+ dirty=false;tab='centro';draft=null;
+ centerNav(kind);
+ const label=centerSections[kind][0];
+ view.innerHTML='<div class="between"><h1>'+label+'</h1><a rel="noopener" href="'+centerRoot+kind+'.html">Ver página ↗</a></div><p role="status" id="cfStatus"></p><div id="cfList">Cargando fichas…</div>';
+ const container=$('#cfList');
+ $('#cfStatus').textContent=notice;
+ try{
+  const page=await rpc('centroLeer',kind);
+  if(!container.isConnected)return;
+  container.innerHTML='<div class="between"><input type="search" style="max-width:320px" aria-label="Buscar ficha" placeholder="Buscar entre '+page.rows.length+' fichas"><button class="primary" id="cfNew">Nueva ficha</button></div><div class="panel" style="margin-top:16px">'+page.rows.map((x,i)=>
+   '<article class="row"><div class="spacer">'+(x.image?'<img loading="lazy" alt="" style="width:80px;height:60px;object-fit:contain" src="'+centerRoot+esc(x.image)+'">':'')+'<h3>'+esc(x.title)+'</h3><p>'+esc([x.style==='editorial-feature'?'Destacada':'',x.category,x.hours,x.role,x.date,x.copy].filter(Boolean).join(' · '))+'</p></div><button data-edit="'+i+'">Editar</button></article>').join('')+'</div>';
+  container.querySelector('input').oninput=e=>container.querySelectorAll('article').forEach(a=>a.hidden=!normalize(a.textContent).includes(normalize(e.target.value)));
+  $('#cfNew').onclick=()=>centerEdit(kind,page,-1);
+  container.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>centerEdit(kind,page,Number(b.dataset.edit)));
+ }catch(err){
+  container.innerHTML='<p>'+esc(message(err))+'</p><button>Reintentar</button>';
+  container.querySelector('button').onclick=()=>centerList(kind);
+ }
+}
+function centerEdit(kind,page,index){
+ if(busy)return;
+ const row=page.rows[index]||{},legal=kind==='normativa',isNew=index===-1;
+ const [label,...keys]=centerSections[kind];
+ const controls=['title',...keys].map(key=>{
+  const [caption,example]=centerFields[key];
+  const optional=['extra','tags'].includes(key)||key==='link'&&kind==='convenios'||key==='copy'&&kind==='publicaciones';
+  const attrs=' name="'+key+'" placeholder="'+esc(example)+'" maxlength="3000" '+(optional?'':'required');
+  return '<label class="full">'+caption+(optional?' (opcional)':'')+(key==='copy'?'<textarea rows="4"'+attrs+'>'+esc(row[key])+'</textarea>':'<input type="'+(key==='date'?'date':'text')+'"'+attrs+' value="'+esc(row[key])+'">')+(key==='areas'?'<small>Usa una o más opciones separadas por espacios: gestion derecho seguridad salud proyectos</small>':'')+'</label>';
+ }).join('');
+ const options=legal?'<label class="full">Seleccionar resolución ya publicada<select name="reference"><option value="">Conservar PDF o adjuntar uno nuevo</option>'+db.publicaciones.actos.filter(x=>!x.archived&&x.pdf).map(x=>option(x.id,x.title,'')).join('')+'</select></label>'+(isNew?'<label>Grupo<select name="group"><option value="programas">Programas y certificación</option><option value="info">Información académica</option></select></label>':''):'';
+ const attachment=kind==='oferta-academica'?'':'<label class="full">'+(legal?'PDF principal':'Imagen PNG o JPG')+' · máximo 12 MB<input type="file" name="attachment" accept="'+(legal?'application/pdf':'image/png,image/jpeg')+'">'+(isNew?'':'<small>Deja el campo vacío para conservar el archivo actual.</small>')+'</label>';
+ view.innerHTML='<div class="eyebrow">Centro de Formación · '+label+'</div><h1>'+(isNew?'Nueva ficha':'Editar ficha')+'</h1><form class="panel pad" id="cfEdit"><div class="fields">'+options+controls+attachment+'</div><div class="actions"><button type="button" id="cfBack">Volver</button>'+(!isNew&&!row.fixed&&row.style!=='editorial-feature'?'<button id="cfRemove" type="button">Retirar</button>':'')+'<button type="submit" class="primary">Revisar</button></div></form>';
+ window.scrollTo(0,0);
+ const edit=$('#cfEdit'),fields=edit.elements;
+ edit.oninput=()=>dirty=true;
+ if(legal)fields.reference.onchange=()=>{
+  const x=db.publicaciones.actos.find(a=>a.id===fields.reference.value)||row;
+  fields.title.value=x.title||'';fields.date.value=x.issuedOn||x.date||'';fields.copy.value=x.summary||x.copy||'';
+  fields.attachment.disabled=!!fields.reference.value;
+ };
+ $('#cfBack').onclick=()=>{if(!busy&&(!dirty||confirm('¿Descartar cambios?')))centerList(kind)};
+ function review(remove){
+  const values=Object.fromEntries(new FormData(edit));delete values.attachment;
+  const file=remove||values.reference?null:fields.attachment?.files[0];
+  if(file?.size>12000000)return tell('El archivo supera 12 MB.',true);
+  if(!remove&&isNew&&fields.attachment&&!file&&!values.reference)return tell('Selecciona un archivo o una resolución.',true);
+  const summary=remove?row.title:[values.title,...keys.map(k=>values[k]),file?.name,values.reference?'PDF del Portal Institucional':''].filter(Boolean).join('\n');
+  modal.innerHTML='<div class="pad"><div class="eyebrow">Centro de Formación · '+label+'</div><h2>'+(remove?'¿Retirar esta ficha de la página?':'Revisar publicación')+'</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(summary)+'</p><p id="problem" role="alert"></p><div class="actions"><button id="cfCancel">Volver</button><button id="cfSend" class="primary">'+(remove?'Confirmar retiro':'Publicar en el Centro')+'</button></div></div>';
+  modal.showModal();
+  $('#cfCancel').onclick=()=>{if(!busy)modal.close()};
+  $('#cfSend').onclick=task(async()=>{
+   const payload={kind,index,base:page.base,fields:values,reference:remove?'':values.reference,remove};
+   if(file)payload.file=await read64(file);
+   const commit=await rpc('centroPublicar',payload);
+   modal.close();
+   await centerList(kind,'Cambio guardado en GitHub ('+commit.slice(0,7)+'). La página pública puede tardar unos minutos en actualizarse.');
+  });
+ }
+ edit.onsubmit=e=>{e.preventDefault();review(false)};
+ if($('#cfRemove'))$('#cfRemove').onclick=()=>review(true);
 }
 
 titles.trash='Papelera';paths.trash='M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7';
@@ -475,16 +580,16 @@ function watch(id,step=0){
   state.history=state.history.map(a=>a.id===id?j:a);
   if(tab==='historial')historyView();
   if(['revisando','desplegando'].includes(j.state)&&step<65)watch(id,step+1);
-  else if(!dirty){await init();tell('Resultado · '+j.state)}
+  else if(!dirty&&tab!=='centro'){await init();tell('Resultado · '+j.state)}
   else tell('Resultado · '+j.state+'. Actualiza el catálogo al terminar.');
  }catch(e){tell(message(e)+' Consulta Historial y pulsa Actualizar.',true)}},step===0?2000:12000);
 }
 function settings(){
  if(state?.canConfigure!==true)return;
- view.innerHTML='<div class="between"><h1>Configuración</h1></div><section class="panel pad"><div class="eyebrow">Solo MAESTRO</div><h2>Conexión con GitHub</h2><p style="overflow-wrap:anywhere">altumlumen-design/Altum-Lumen-S.A.C.</p><p id="checkStatus" role="status">'+(state.connected?'Conexión activa. La verificación solo consulta el repositorio.':'Sin conexión.')+'</p><button type="button" id="checkRepo">Verificar conexión</button></section><section class="panel pad" style="margin-top:16px"><h2>'+(state.connected?'Renovar conexión':'Conectar GitHub')+'</h2><p>La credencial actual queda oculta. Solo reemplázala si es necesario.</p><form id="connect"><label>Nueva credencial de GitHub<input type="password" name="token" required autocomplete="off" spellcheck="false" placeholder="Credencial de acceso detallado"></label><p>Selecciona únicamente el repositorio institucional con lectura y escritura de contenido y lectura de metadatos.</p><button class="primary" type="submit">'+(state.connected?'Renovar conexión':'Conectar GitHub')+'</button></form></section>';
+ view.innerHTML='<div class="between"><h1>Configuración</h1></div><section class="panel pad"><div class="eyebrow">Solo MAESTRO</div><h2>Conexión con GitHub</h2><p style="overflow-wrap:anywhere">altumlumen-design/Altum-Lumen-S.A.C.</p><p id="checkStatus" role="status">'+(state.connected?'Conexión activa. La verificación solo consulta el repositorio.':'Sin conexión.')+'</p><button type="button" id="checkRepo">Verificar conexión</button></section><section class="panel pad" style="margin-top:16px"><h2>'+(state.connected?'Renovar conexión':'Conectar GitHub')+'</h2><p>La credencial actual queda oculta. Solo reemplázala si es necesario.</p><form id="connect"><label>Nueva credencial de GitHub<input type="password" name="token" required autocomplete="off" spellcheck="false" placeholder="Credencial de acceso detallado"></label><p>Selecciona solo los repositorios Altum-Lumen-S.A.C. y Altum-Lumen-centro-formacion con lectura y escritura de contenido y lectura de metadatos.</p><button class="primary" type="submit">'+(state.connected?'Renovar conexión':'Conectar GitHub')+'</button></form></section>';
  $('#checkRepo').onclick=task(async()=>{
   const out=$('#checkStatus');out.textContent='Verificando…';
-  try{await rpc('comprobarConexion');out.textContent='Conexión verificada. Se pudo leer la rama principal sin modificar el portal.'}
+  try{await rpc('comprobarConexion');out.textContent='Conexión verificada. Se pudieron consultar ambos repositorios.'}
   catch(e){out.textContent=message(e)}
  });
  $('#connect').onsubmit=task(async e=>{
